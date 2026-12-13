@@ -232,12 +232,12 @@ add("U2", "TLV320AIC3204", "TLV320AIC3204IRHBR", FP["RHB"], 327.66, 116.84, {
 add("U3", "OPA2365", "OPA2365AIDR", FP["SOIC8"], 485.14, 109.22, {
     "3": "MIC_P_IN", "2": "PRE_FB_A", "5": "MIC_N_IN", "6": "PRE_FB_B",
     "8": "+3V3A", "1": "PRE_P", "7": "PRE_N", "4": "GND"},
-    mpn="OPA2365AIDR (2.2-5.5V RRIO, 4.5nV/rtHz)", note="Alternates: AD8656ARZ, OPA2350 (same SOIC-8 dual pinout)")
+    mpn="OPA2365AIDR (2.2-5.5V RRIO, 4.5nV/rtHz)", lcsc="C130011", note="Alternates: AD8656ARZ, OPA2350 (same SOIC-8 dual pinout)")
 
 # --- headset jack
 add("J1", "MiniXLR5_Male", "HEADSET (TA5M)", FP["XLR5"], 563.88, 109.22, {
     "1": "MIC_P_J", "2": "MIC_N_J", "3": "GND", "4": "HS_L", "5": "HS_R"},
-    mpn="Switchcraft TRAPC5MX", note="Same jack and pinout as intercom_pcb J1-J4 (1 MIC+, 2 MIC-, 3 GND, 4 L, 5 R)")
+    mpn="Switchcraft TRAPC5MX", note="Not at LCSC - hand-solder, buy from DigiKey/Mouser/Newark. Same jack and pinout as intercom_pcb J1-J4 (1 MIC+, 2 MIC-, 3 GND, 4 L, 5 R)")
 
 # --- USB / UART
 add("J2", "USB_C_Power_Data", "USB-C", FP["USBC"], 33.02, 297.18, {
@@ -259,7 +259,7 @@ add("U6", "BQ24072", "BQ24072RGTR", FP["RGT"], 241.3, 299.72, {
     "16": "ISET", "12": "ILIM", "14": None,
     "10": "VSYS", "11": "VSYS", "2": "VBAT", "3": "VBAT", "1": "TS",
     "7": "PGOOD_n", "9": "CHG_n", "8": "GND", "17": "GND"},
-    mpn="BQ24072RGTR", note="Power path; OUT = VBAT+225mV (min 3.4V). EN1=H/EN2=L -> 500 mA USB limit. TMR open = default safety timer. Alt: BQ24073 (TD->different fn) - check before swapping")
+    mpn="BQ24072RGTR", lcsc="C140288", note="Power path; OUT = VBAT+225mV (min 3.4V). EN1=H/EN2=L -> 500 mA USB limit. TMR open = default safety timer. Alt: BQ24073 (TD->different fn) - check before swapping")
 add("U7", "LP5907-3.3", "LP5907MFX-3.3/NOPB", FP["SOT235"], 368.3, 299.72, {
     "1": "VSYS", "3": "LDO_EN", "2": "GND", "5": "+3V3D", "4": None},
     mpn="LP5907MFX-3.3/NOPB", lcsc="C80670", note="+3V3D: nRF5340, codec IOVDD. Alt TPS7A2033PDBVR / RT9080-33")
@@ -272,7 +272,7 @@ add("U9", "LP5907-3.3", "LP5907MFX-3.3/NOPB", FP["SOT235"], 490.22, 299.72, {
 add("J3", "Battery_JST_PH2", "BATTERY 1S Li-ion", FP["JST2"], 563.88, 299.72, {"1": "VBAT", "2": "GND"},
     mpn="JST S2B-PH-SM4-TB", lcsc="C295747", note="Use a protected cell. Check pack polarity - JST-PH packs are not standardized")
 add("SW1", "SW_SPDT", "POWER", FP["SLIDE"], 187.96, 375.92, {"1": "VSYS", "2": "LDO_EN", "3": None},
-    mpn="C&K PCM12SMTR (or MSK-12C02)", note="Turns the 3.3V LDOs off; charging still works when off")
+    mpn="C&K PCM12SMTR", lcsc="C221841", note="Turns the 3.3V LDOs off; charging still works when off")
 
 # --- debug connectors
 add("J4", "TC2030_SWD", "SWD Tag-Connect", FP["TC2030"], 198.12, 190.5, {
@@ -281,18 +281,18 @@ add("J4", "TC2030_SWD", "SWD Tag-Connect", FP["TC2030"], 198.12, 190.5, {
 add("J5", "Cortex_SWD_10", "SWD 10-pin 1.27mm", FP["SWD10"], 198.12, 236.22, {
     "1": "+3V3D", "2": "SWDIO", "3": "GND", "4": "SWCLK", "5": "GND", "6": None, "7": None, "8": None,
     "9": "GND", "10": "nRESET"},
-    mpn="2x5 1.27mm SMD header (e.g. Samtec FTSH-105-01-L-DV-K)", note="Plugs straight into nRF5340 DK 'Debug out' / J-Link 10-pin cable")
+    mpn="Samtec FTSH-105-01-L-DV-K", lcsc="C5155080", note="Plugs straight into nRF5340 DK 'Debug out' / J-Link 10-pin cable")
 
 R0603 = "0603 1% thick film"
 groups = [
   ("MCU SUPPORT  (decoupling, 32k xtal, I2C pull-ups, VBAT sense, UART)", 132.08, 38.1, 8, [
     ("C1", "C", "10uF", "C0805", "+3V3D", "GND", "0805 X5R 10V", "C15850", "Module VDD bulk"),
     ("C2", "C", "100nF", "C0603", "+3V3D", "GND", "0603 X7R", "C14663", "Module VDD/VDDH"),
-    ("L1", "L", "10uH", "L0603", "DCC", "DECR", "10uH 0603 (Murata LQM18PN100MFR or eq.)", "", "DC/DC main, Raytac ref 8.1.2"),
+    ("L1", "L", "10uH", "L0603", "DCC", "DECR", "Murata LQM18DN100M70L 10uH 300mA 0603", "C713281", "DC/DC main, Raytac ref 8.1.2"),
     ("C3", "C", "1uF", "C0603", "DECR", "GND", "0603 X7R 16V", "C15849", "DC/DC main, Raytac ref 8.1.2 (C27)"),
-    ("L2", "L", "10uH", "L0603", "DCCD", "DECD", "10uH 0603 (Murata LQM18PN100MFR or eq.)", "", "DC/DC digital, Raytac ref 8.1.2"),
+    ("L2", "L", "10uH", "L0603", "DCCD", "DECD", "Murata LQM18DN100M70L 10uH 300mA 0603", "C713281", "DC/DC digital, Raytac ref 8.1.2"),
     ("C4", "C", "1uF", "C0603", "DECD", "GND", "0603 X7R 16V", "C15849", "DC/DC digital, Raytac ref 8.1.2 (C26)"),
-    ("Y1", "Crystal", "32.768kHz", "XTAL", "XL1", "XL2", "Epson FC-135 32.768kHz 9pF", "C32346", "Uses nRF internal load caps"),
+    ("Y1", "Crystal", "32.768kHz", "XTAL", "XL1", "XL2", "TXC 9H03200033 32.768kHz 9pF 20ppm", "C409342", "9pF to match nRF5340 internal load caps (max 9pF); was 12.5pF C32346"),
     ("C5", "C", "DNP", "C0603", "XL1", "GND", "0603 C0G", "", "Optional external load cap", True),
     ("C6", "C", "DNP", "C0603", "XL2", "GND", "0603 C0G", "", "Optional external load cap", True),
     ("R1", "R", "4.7k", "R0603", "+3V3D", "I2C_SDA", R0603, "C23162", "I2C pull-up"),
@@ -304,11 +304,11 @@ groups = [
     ("R6", "R", "1k", "R0603", "CH_TXD", "UART_RX", R0603, "C21190", "Limits back-power when USB unplugged"),
   ]),
   ("USER I/O  (buttons to GND, internal pull-ups; LEDs)", 15.24, 200.66, 7, [
-    ("SW2", "Button", "PTT", "BTN", "BTN_PTT", "GND", "Tactile 5.2mm (TL3342 footprint)", "", "Push-to-talk"),
-    ("SW3", "Button", "BOOT", "BTN", "BTN_BOOT", "GND", "Tactile 5.2mm (TL3342 footprint)", "", "Hold at reset = MCUboot serial recovery"),
-    ("SW4", "Button", "VOL+", "BTN", "BTN_VOLUP", "GND", "Tactile 5.2mm (TL3342 footprint)", "", ""),
-    ("SW5", "Button", "VOL-", "BTN", "BTN_VOLDN", "GND", "Tactile 5.2mm (TL3342 footprint)", "", ""),
-    ("SW6", "Button", "RESET", "BTN", "nRESET", "GND", "Tactile 5.2mm (TL3342 footprint)", "", ""),
+    ("SW2", "Button", "PTT", "BTN", "BTN_PTT", "GND", "E-Switch TL3342F160QG/TR", "C2918453", "Push-to-talk"),
+    ("SW3", "Button", "BOOT", "BTN", "BTN_BOOT", "GND", "E-Switch TL3342F160QG/TR", "C2918453", "Hold at reset = MCUboot serial recovery"),
+    ("SW4", "Button", "VOL+", "BTN", "BTN_VOLUP", "GND", "E-Switch TL3342F160QG/TR", "C2918453", ""),
+    ("SW5", "Button", "VOL-", "BTN", "BTN_VOLDN", "GND", "E-Switch TL3342F160QG/TR", "C2918453", ""),
+    ("SW6", "Button", "RESET", "BTN", "nRESET", "GND", "E-Switch TL3342F160QG/TR", "C2918453", ""),
     ("R7", "R", "1k", "R0603", "LED_STAT", "LED1_A", R0603, "C21190", ""),
     ("D1", "LED", "GREEN", "LED", "LED1_A", "GND", "0603 green LED", "C72043", "Status"),
     ("R8", "R", "1k", "R0603", "LED_LINK", "LED2_A", R0603, "C21190", ""),
@@ -350,23 +350,23 @@ groups = [
     ("R15", "R", "33", "R0603", "DOUT", "MCU_SDIN", R0603, "C23140", "Near U2"),
   ]),
   ("HEADSET OUT  (AC coupled HP drivers)", 363.22, 190.5, 8, [
-    ("C17", "C", "100uF", "C1206", "HPL", "HPL_C", "1206 X5R 6.3V", "", "fc ~100 Hz into 16 ohm"),
-    ("C18", "C", "100uF", "C1206", "HPR", "HPR_C", "1206 X5R 6.3V", "", "fc ~100 Hz into 16 ohm"),
-    ("R16", "R", "2.2", "R0603", "HPL_C", "HS_L", R0603, "", "Output isolation"),
-    ("R17", "R", "2.2", "R0603", "HPR_C", "HS_R", R0603, "", "Output isolation"),
+    ("C17", "C", "100uF", "C1206", "HPL", "HPL_C", "1206 X5R 6.3V", "C15008", "fc ~100 Hz into 16 ohm"),
+    ("C18", "C", "100uF", "C1206", "HPR", "HPR_C", "1206 X5R 6.3V", "C15008", "fc ~100 Hz into 16 ohm"),
+    ("R16", "R", "2.2", "R0603", "HPL_C", "HS_L", R0603, "C22939", "Output isolation"),
+    ("R17", "R", "2.2", "R0603", "HPR_C", "HS_R", R0603, "C22939", "Output isolation"),
     ("R18", "R", "10k", "R0603", "HS_L", "GND", R0603, "C25804", "Bleeder"),
     ("R19", "R", "10k", "R0603", "HS_R", "GND", R0603, "C25804", "Bleeder"),
-    ("D4", "TVS_Bidir", "ESD 5V", "TVS", "HS_L", "GND", "Bidirectional ESD, SOD-523", "", "At jack"),
-    ("D5", "TVS_Bidir", "ESD 5V", "TVS", "HS_R", "GND", "Bidirectional ESD, SOD-523", "", "At jack"),
+    ("D4", "TVS_Bidir", "ESD 5V", "TVS", "HS_L", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
+    ("D5", "TVS_Bidir", "ESD 5V", "TVS", "HS_R", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
   ]),
   ("MIC PREAMP  (G = 1+2*R22/Rg: 26 dB, JP1 bridged = 40 dB)", 469.9, 190.5, 9, [
-    ("FB1", "FB", "600R", "L0603", "MIC_P_J", "MIC_P_F", "0603 ferrite bead", "C1015", "RF filter"),
-    ("FB2", "FB", "600R", "L0603", "MIC_N_J", "MIC_N_F", "0603 ferrite bead", "C1015", "RF filter"),
-    ("D6", "TVS_Bidir", "ESD 5V", "TVS", "MIC_P_J", "GND", "Bidirectional ESD, SOD-523", "", "At jack"),
-    ("D7", "TVS_Bidir", "ESD 5V", "TVS", "MIC_N_J", "GND", "Bidirectional ESD, SOD-523", "", "At jack"),
+    ("FB1", "FB", "600R", "L0603", "MIC_P_J", "MIC_P_F", "Murata BLM18KG601SN1D 600R@100MHz", "C85833", "RF filter"),
+    ("FB2", "FB", "600R", "L0603", "MIC_N_J", "MIC_N_F", "Murata BLM18KG601SN1D 600R@100MHz", "C85833", "RF filter"),
+    ("D6", "TVS_Bidir", "ESD 5V", "TVS", "MIC_P_J", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
+    ("D7", "TVS_Bidir", "ESD 5V", "TVS", "MIC_N_J", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
     ("C19", "C", "100pF", "C0603", "MIC_P_F", "GND", "0603 C0G", "C14858", "RF to GND"),
     ("C20", "C", "100pF", "C0603", "MIC_N_F", "GND", "0603 C0G", "C14858", "RF to GND"),
-    ("C21", "C", "470pF", "C0603", "MIC_P_F", "MIC_N_F", "0603 C0G", "", "Differential RF"),
+    ("C21", "C", "470pF", "C0603", "MIC_P_F", "MIC_N_F", "0603 C0G", "C27694", "Differential RF"),
     ("C22", "C", "4.7uF", "C0805", "MIC_P_F", "MIC_P_IN", "0805 X7R 16V (film better)", "C1779", "Input coupling"),
     ("C23", "C", "4.7uF", "C0805", "MIC_N_F", "MIC_N_IN", "0805 X7R 16V (film better)", "C1779", "Input coupling"),
     ("R20", "R", "22k", "R0603", "MIC_P_IN", "VCM", R0603, "C31850", "Input bias"),
@@ -376,7 +376,7 @@ groups = [
     ("C24", "C", "100pF", "C0603", "PRE_P", "PRE_FB_A", "0603 C0G", "C14858", "Rolloff ~160 kHz"),
     ("C25", "C", "100pF", "C0603", "PRE_N", "PRE_FB_B", "0603 C0G", "C14858", "Rolloff ~160 kHz"),
     ("R24", "R", "1k", "R0603", "PRE_FB_A", "RG_MID", R0603, "C21190", "Rg (26 dB)"),
-    ("R25", "R", "249", "R0603", "PRE_FB_A", "RG_HI", R0603, "", "Parallel Rg for 40 dB"),
+    ("R25", "R", "249", "R0603", "PRE_FB_A", "RG_HI", R0603, "C22919", "Parallel Rg for 40 dB"),
     ("JP1", "SolderJumper", "GAIN_40dB", "SJ_O", "RG_HI", "RG_MID", "solder jumper, open", "", "Bridge for +40 dB"),
     ("C26", "C", "22uF", "C0805", "RG_MID", "PRE_FB_B", "0805 X5R 10V", "C45783", "DC gain = 1"),
     ("R26", "R", "10k", "R0603", "+3V3A", "VCM", R0603, "C25804", "Mid-rail bias"),
@@ -395,8 +395,8 @@ groups = [
     ("C34", "C", "4.7uF", "C0805", "VBUS", "GND", "0805 X7R 16V", "C1779", "U6 IN"),
     ("C35", "C", "10uF", "C0805", "VSYS", "GND", "0805 X5R 10V", "C15850", "U6 OUT"),
     ("C36", "C", "10uF", "C0805", "VBAT", "GND", "0805 X5R 10V", "C15850", "U6 BAT"),
-    ("R28", "R", "1.8k", "R0603", "ISET", "GND", R0603, "", "Charge current ~500 mA - set to ~0.5C of your cell"),
-    ("R29", "R", "1.5k", "R0603", "ILIM", "GND", R0603, "", "Only used if EN2=H"),
+    ("R28", "R", "1.8k", "R0603", "ISET", "GND", R0603, "C4177", "Charge current ~500 mA - set to ~0.5C of your cell"),
+    ("R29", "R", "1.5k", "R0603", "ILIM", "GND", R0603, "C22843", "Only used if EN2=H"),
     ("R30", "R", "10k", "R0603", "VBUS", "CHG_EN1", R0603, "C25804", "EN1=H: 500 mA USB mode"),
     ("R31", "R", "10k", "R0603", "TS", "NTC_JP", R0603, "C25804", "Stands in for pack NTC"),
     ("JP2", "SolderJumper", "NO_NTC", "SJ_B", "NTC_JP", "GND", "solder jumper, bridged", "", "Cut if pack NTC wired to TP14"),
@@ -553,13 +553,45 @@ os.makedirs(f"{OUT}/fab", exist_ok=True)
 with open(f"{OUT}/fab/{PROJ}_BOM_JLC.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
     for (val, fp, mpn, lcsc, dnp), refs in rows:
-        if dnp or refs[0].startswith(("JP", "TP")) or refs == ["J4"]: continue
+        if dnp or refs[0].startswith(("JP", "TP")) or refs == ["J4"] or not lcsc: continue
         w.writerow([val, ",".join(sorted(refs, key=refkey)), fp.split(":")[1], lcsc])
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sourcing
+def no_part(refs): return refs[0].startswith(("JP", "TP")) or refs == ["J4"]
+def global_mpn(mpn, lcsc):
+    if lcsc: return sourcing.LCSC[lcsc][2:]
+    return sourcing.NO_LCSC.get(mpn, ("", ""))
 with open(f"{OUT}/fab/{PROJ}_BOM_full.csv", "w", newline="") as f:
-    w = csv.writer(f); w.writerow(["Qty", "Designator", "Value", "Description / MPN", "Footprint", "LCSC", "Fit", "Note"])
+    w = csv.writer(f); w.writerow(["Qty", "Designator", "Value", "Description / MPN", "Footprint", "LCSC", "LCSC MPN",
+                                   "Manufacturer", "MPN (DigiKey/Mouser/Newark)", "Fit", "Note"])
     for (val, fp, mpn, lcsc, dnp), refs in rows:
         notes = sorted({p["note"] for p in PARTS if p["ref"] in refs and p["note"]})
-        w.writerow([len(refs), ",".join(sorted(refs, key=refkey)), val, mpn, fp.split(":")[1], lcsc or "choose",
-                    "DNP" if dnp else "fit", "; ".join(notes)])
+        if no_part(refs): lc = "no part"
+        elif lcsc: lc = lcsc
+        elif mpn in sourcing.NO_LCSC: lc = "not at LCSC"
+        else: lc = "-" if dnp else "choose"
+        mfr, gm = global_mpn(mpn, lcsc) if not no_part(refs) else ("", "")
+        w.writerow([len(refs), ",".join(sorted(refs, key=refkey)), val, mpn, fp.split(":")[1], lc,
+                    sourcing.LCSC[lcsc][1] if lcsc else "", mfr, gm, "DNP" if dnp else "fit", "; ".join(notes)])
+# Distributor upload BOMs: one row per fitted, orderable line; quantity is per board.
+DIST_FMT = {
+    "DigiKey": ("digikey", ["Digi-Key Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Customer Reference", "Note"]),
+    "Mouser":  ("mouser",  ["Mouser Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Customer Part Number", "Note"]),
+    "Newark":  ("newark",  ["Newark Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Line Note", "Note"]),
+}
+for dist, (key, hdr) in DIST_FMT.items():
+    with open(f"{OUT}/fab/{PROJ}_BOM_{dist}.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(hdr)
+        merged = {}
+        for (val, fp, mpn, lcsc, dnp), refs in rows:
+            if dnp or no_part(refs): continue
+            mfr, gm = global_mpn(mpn, lcsc)
+            assert gm, f"no MPN for {refs}"
+            m = merged.setdefault(gm, dict(mfr=mfr, refs=[], lcsc=lcsc))
+            m["refs"] += refs
+        for gm, m in merged.items():
+            note = "Not stocked here - buy from LCSC " + m["lcsc"] if gm in sourcing.LCSC_ONLY else ""
+            w.writerow([sourcing.DIST.get(gm, {}).get(key, ""), m["mfr"], gm, len(m["refs"]),
+                        ",".join(sorted(m["refs"], key=refkey)), note])
 json.dump({f"{r}.{p}": n for (r, p), n in EXPECT.items()}, open(f"{OUT}/fab/expected_nets.json", "w"), indent=1)
 print("parts", len(PARTS), "pins", len(EXPECT))

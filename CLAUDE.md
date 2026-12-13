@@ -12,6 +12,7 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 ## Rules for this repo
 - The schematic, symbol lib, BOMs and `fab/expected_nets.json` are **generated**. Edit `scripts/gen.py` and run
   `python3 scripts/gen.py .`; don't hand-edit the `.kicad_sch`.
+- Part sourcing (LCSC <-> DigiKey/Mouser/Newark MPNs) lives in `scripts/sourcing.py`; gen.py imports it.
 - `scripts/fp_mdbt53v.py` generates `lib/adapter.pretty/Raytac_MDBT53V.kicad_mod` from Raytac spec Ver.D sec 2.2
   (including the antenna keep-out zone).
 - After regenerating, export the netlist and check that every pin matches `fab/expected_nets.json`, then run ERC.
@@ -34,6 +35,7 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 ## Next steps
 1. Run ERC in KiCad 10 and fix anything real.
 2. ~~Check the MDBT53V footprint against Raytac spec~~ done 2026-12-13: fixed column x (0.6/1.55/6.25/7.2). Raytac's CAD package is behind their Support page (not public), so only the spec drawing was checked.
-3. Pick the LCSC numbers marked "choose" in `fab/*_BOM_full.csv`.
+3. ~~Pick LCSC numbers~~ done 2026-12-13. `scripts/sourcing.py` maps each LCSC part to a global MPN; gen.py writes
+   `fab/*_BOM_{JLC,full,DigiKey,Mouser,Newark}.csv`. Still to verify: TL3342 LCSC C2918453 and MDBT53V stock (LCSC was out).
 4. Start the PCB: module at the board edge with the antenna keep-out widened to the edge, lots of GND vias around the
    module corners, and the mic front end far from the radio and the charger.

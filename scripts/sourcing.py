@@ -1,0 +1,72 @@
+"""Sourcing data for the distributor BOMs written by gen.py.
+
+LCSC is the primary source (JLC assembly). For DigiKey / Mouser / Newark each LCSC line maps to a
+(manufacturer, MPN) those distributors stock. Where the LCSC part is already a global brand the MPN is
+the same; JLC "basic" generics (UNI-ROYAL resistors, KENTO/Everlight LEDs) map to Yageo / Lite-On equivalents.
+All three distributors' BOM upload tools match on manufacturer + MPN, so distributor part numbers are only
+filled in where they were checked (2026-12-13); the rest are left blank for the upload tool to match.
+"""
+
+# LCSC number -> (LCSC manufacturer, LCSC MPN, global manufacturer, global MPN)
+LCSC = {
+    # capacitors
+    "C15850":  ("Samsung", "CL21A106KAYNNNE", "Samsung Electro-Mechanics", "CL21A106KAYNNNE"),   # 10uF 25V X5R 0805
+    "C14663":  ("YAGEO", "CC0603KRX7R9BB104", "YAGEO", "CC0603KRX7R9BB104"),                    # 100nF 50V X7R 0603
+    "C15849":  ("Samsung", "CL10A105KB8NNNC", "Samsung Electro-Mechanics", "CL10A105KB8NNNC"),   # 1uF 50V X5R 0603
+    "C15008":  ("Samsung", "CL31A107MQHNNNE", "Samsung Electro-Mechanics", "CL31A107MQHNNNE"),   # 100uF 6.3V X5R 1206
+    "C14858":  ("Samsung", "CL10C101JB8NNNC", "Samsung Electro-Mechanics", "CL10C101JB8NNNC"),   # 100pF 50V C0G 0603
+    "C27694":  ("Samsung", "CL10C471JB8NNNC", "Samsung Electro-Mechanics", "CL10C471JB8NNNC"),   # 470pF 50V C0G 0603
+    "C1779":   ("Samsung", "CL21A475KAQNNNE", "Samsung Electro-Mechanics", "CL21A475KAQNNNE"),   # 4.7uF 25V X5R 0805
+    "C45783":  ("Samsung", "CL21A226MAQNNNE", "Samsung Electro-Mechanics", "CL21A226MAQNNNE"),   # 22uF 25V X5R 0805
+    # resistors, 0603 1%
+    "C23162":  ("UNI-ROYAL", "0603WAF4701T5E", "YAGEO", "RC0603FR-074K7L"),
+    "C22935":  ("UNI-ROYAL", "0603WAF1004T5E", "YAGEO", "RC0603FR-071ML"),
+    "C21190":  ("UNI-ROYAL", "0603WAF1001T5E", "YAGEO", "RC0603FR-071KL"),
+    "C4190":   ("UNI-ROYAL", "0603WAF2201T5E", "YAGEO", "RC0603FR-072K2L"),
+    "C25803":  ("UNI-ROYAL", "0603WAF1003T5E", "YAGEO", "RC0603FR-07100KL"),
+    "C23140":  ("UNI-ROYAL", "0603WAF330JT5E", "YAGEO", "RC0603FR-0733RL"),
+    "C22939":  ("UNI-ROYAL", "0603WAF220KT5E", "YAGEO", "RC0603FR-072R2L"),
+    "C25804":  ("UNI-ROYAL", "0603WAF1002T5E", "YAGEO", "RC0603FR-0710KL"),
+    "C31850":  ("UNI-ROYAL", "0603WAF2202T5E", "YAGEO", "RC0603FR-0722KL"),
+    "C22919":  ("UNI-ROYAL", "0603WAF2490T5E", "YAGEO", "RC0603FR-07249RL"),
+    "C4177":   ("UNI-ROYAL", "0603WAF1801T5E", "YAGEO", "RC0603FR-071K8L"),
+    "C22843":  ("UNI-ROYAL", "0603WAF1501T5E", "YAGEO", "RC0603FR-071K5L"),
+    "C23186":  ("UNI-ROYAL", "0603WAF5101T5E", "YAGEO", "RC0603FR-075K1L"),
+    # inductors, beads
+    "C713281": ("Murata", "LQM18DN100M70L", "Murata Electronics", "LQM18DN100M70L"),            # 10uH 300mA 0603
+    "C85833":  ("Murata", "BLM18KG601SN1D", "Murata Electronics", "BLM18KG601SN1D"),            # 600R@100MHz 0603
+    # discretes
+    "C72043":  ("Everlight", "19-217/GHC-YR1S2/3T", "Lite-On", "LTST-C191KGKT"),
+    "C72038":  ("Everlight", "19-213/Y2C-CQ2R2L/3T(CY)", "Lite-On", "LTST-C191KSKT"),
+    "C2286":   ("Hubei KENTO", "KT-0603R", "Lite-On", "LTST-C191KRKT"),
+    "C97640":  ("Nexperia", "PESD5V0S1BB,115", "Nexperia", "PESD5V0S1BB,115"),
+    "C409342": ("TXC", "9H03200033", "TXC", "9H03200033"),                                     # 32.768k 9pF 3215
+    # ICs / module
+    "C6300378": ("Raytac", "MDBT53V-1M", "Raytac", "MDBT53V-1M"),
+    "C24109":  ("TI", "TLV320AIC3204IRHBR", "Texas Instruments", "TLV320AIC3204IRHBR"),
+    "C130011": ("TI", "OPA2365AIDR", "Texas Instruments", "OPA2365AIDR"),
+    "C7519":   ("ST", "USBLC6-2SC6", "STMicroelectronics", "USBLC6-2SC6"),
+    "C84681":  ("WCH", "CH340C", "WCH", "CH340C"),
+    "C140288": ("TI", "BQ24072RGTR", "Texas Instruments", "BQ24072RGTR"),
+    "C80670":  ("TI", "LP5907MFX-3.3/NOPB", "Texas Instruments", "LP5907MFX-3.3/NOPB"),
+    # electromechanical
+    "C165948": ("HRO", "TYPE-C-31-M-12", "Korean Hroparts Elec", "TYPE-C-31-M-12"),
+    "C295747": ("JST", "S2B-PH-SM4-TB(LF)(SN)", "JST", "S2B-PH-SM4-TB(LF)(SN)"),
+    "C5155080": ("Samtec", "FTSH-105-01-L-DV-K", "Samtec", "FTSH-105-01-L-DV-K"),
+    "C221841": ("C&K", "PCM12SMTR", "C&K", "PCM12SMTR"),
+    "C2918453": ("E-Switch", "TL3342F160QG/TR", "E-Switch", "TL3342F160QG/TR"),
+}
+
+# Parts not bought from LCSC (hand-solder), keyed by MPN in gen.py -> (global manufacturer, global MPN)
+NO_LCSC = {
+    "Switchcraft TRAPC5MX": ("Switchcraft", "TRAPC5MX"),
+}
+
+# Distributor part numbers that were checked. Blank = let the BOM tool match on MPN.
+DIST = {
+    "TRAPC5MX":   {"digikey": "SC2056-ND", "mouser": "502-TRAPC5MX", "newark": "81R0195"},
+    "MDBT53V-1M": {"digikey": "3271-MDBT53V-1M-ND"},   # DigiKey marketplace (ships from Raytac, ~14 days)
+}
+
+# Not stocked by DigiKey / Mouser / Newark: buy these few from LCSC even for a western order.
+LCSC_ONLY = {"CH340C", "TYPE-C-31-M-12"}

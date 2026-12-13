@@ -1,66 +1,66 @@
-Qty,Designator,Value,Description / MPN,Footprint,LCSC,Fit,Note
-6,"C1,C10,C15,C27,C35,C36",10uF,0805 X5R 10V,C_0805_2012Metric,C15850,fit,Bias filter; LDOIN pin 26; Module VDD bulk; REF pin 18; U6 BAT; U6 OUT
-10,"C2,C7,C8,C9,C12,C14,C16,C28,C43,C44",100nF,0603 X7R,C_0603_1608Metric,C14663,fit,AVDD pin 24; DVDD pin 29; IOVDD pin 6; LDOIN pin 26; Module VDD/VDDH; SAADC charge reservoir; U3 V+; U5 V3; U5 VCC; Unused IN1_R/IN2_L
-13,"C3,C4,C11,C13,C29,C30,C31,C37,C38,C39,C40,C41,C42",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,fit,"AVDD pin 24; DC/DC digital, Raytac ref 8.1.2 (C26); DC/DC main, Raytac ref 8.1.2 (C27); DVDD pin 29; To MICPGA-L (+); To MICPGA-L (-); U3 V+; U7 IN; U7 OUT; U8 IN; U8 OUT; U9 IN; U9 OUT"
-2,"C5,C6",DNP,0603 C0G,C_0603_1608Metric,choose,DNP,Optional external load cap
-2,"C17,C18",100uF,1206 X5R 6.3V,C_1206_3216Metric,choose,fit,fc ~100 Hz into 16 ohm
-4,"C19,C20,C24,C25",100pF,0603 C0G,C_0603_1608Metric,C14858,fit,RF to GND; Rolloff ~160 kHz
-1,C21,470pF,0603 C0G,C_0603_1608Metric,choose,fit,Differential RF
-2,"C22,C23",4.7uF,0805 X7R 16V (film better),C_0805_2012Metric,C1779,fit,Input coupling
-1,C26,22uF,0805 X5R 10V,C_0805_2012Metric,C45783,fit,DC gain = 1
-2,"C32,C33",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,DNP,DNP - fit to test mic straight into codec
-1,C34,4.7uF,0805 X7R 16V,C_0805_2012Metric,C1779,fit,U6 IN
-1,D1,GREEN,0603 green LED,LED_0603_1608Metric,C72043,fit,Status
-1,D2,AMBER,0603 amber/yellow LED,LED_0603_1608Metric,C72038,fit,Radio link
-1,D3,RED,0603 red LED,LED_0603_1608Metric,C2286,fit,"Charging (hardware, works with MCU off)"
-4,"D4,D5,D6,D7",ESD 5V,"Bidirectional ESD, SOD-523",D_SOD-523,choose,fit,At jack
-2,"FB1,FB2",600R,0603 ferrite bead,L_0603_1608Metric,C1015,fit,RF filter
-1,J1,HEADSET (TA5M),Switchcraft TRAPC5MX,Switchcraft_TRAPC5MX,choose,fit,"Same jack and pinout as intercom_pcb J1-J4 (1 MIC+, 2 MIC-, 3 GND, 4 L, 5 R)"
-1,J2,USB-C,HRO TYPE-C-31-M-12,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,fit,
-1,J3,BATTERY 1S Li-ion,JST S2B-PH-SM4-TB,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,C295747,fit,Use a protected cell. Check pack polarity - JST-PH packs are not standardized
-1,J4,SWD Tag-Connect,"Tag-Connect TC2030-CTX-NL (cable, no part on board)",Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,choose,fit,Footprint only - not on BOM
-1,J5,SWD 10-pin 1.27mm,2x5 1.27mm SMD header (e.g. Samtec FTSH-105-01-L-DV-K),PinHeader_2x05_P1.27mm_Vertical_SMD,choose,fit,Plugs straight into nRF5340 DK 'Debug out' / J-Link 10-pin cable
-1,JP1,GAIN_40dB,"solder jumper, open",SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,choose,fit,Bridge for +40 dB
-1,JP2,NO_NTC,"solder jumper, bridged",SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm,choose,fit,Cut if pack NTC wired to TP14
-2,"L1,L2",10uH,10uH 0603 (Murata LQM18PN100MFR or eq.),L_0603_1608Metric,choose,fit,"DC/DC digital, Raytac ref 8.1.2; DC/DC main, Raytac ref 8.1.2"
-2,"R1,R2",4.7k,0603 1% thick film,R_0603_1608Metric,C23162,fit,I2C pull-up
-2,"R3,R4",1M,0603 1% thick film,R_0603_1608Metric,C22935,fit,VBAT/2 to AIN0
-5,"R5,R6,R7,R8,R24",1k,0603 1% thick film,R_0603_1608Metric,C21190,fit,Limits back-power when USB unplugged; Rg (26 dB)
-1,R9,2.2k,0603 1% thick film,R_0603_1608Metric,C4190,fit,
-2,"R10,R34",100k,0603 1% thick film,R_0603_1608Metric,C25803,fit,Codec held in reset until FW ready; LDOs off when SW1 open
-5,"R11,R12,R13,R14,R15",33,0603 1% thick film,R_0603_1608Metric,C23140,fit,Near U1; Near U2
-2,"R16,R17",2.2,0603 1% thick film,R_0603_1608Metric,choose,fit,Output isolation
-8,"R18,R19,R22,R23,R26,R27,R30,R31",10k,0603 1% thick film,R_0603_1608Metric,C25804,fit,Bleeder; EN1=H: 500 mA USB mode; Mid-rail bias; Rf A; Rf B; Stands in for pack NTC
-2,"R20,R21",22k,0603 1% thick film,R_0603_1608Metric,C31850,fit,Input bias
-1,R25,249,0603 1% thick film,R_0603_1608Metric,choose,fit,Parallel Rg for 40 dB
-1,R28,1.8k,0603 1% thick film,R_0603_1608Metric,choose,fit,Charge current ~500 mA - set to ~0.5C of your cell
-1,R29,1.5k,0603 1% thick film,R_0603_1608Metric,choose,fit,Only used if EN2=H
-2,"R32,R33",5.1k,0603 1% thick film,R_0603_1608Metric,C23186,fit,USB-C sink
-1,SW1,POWER,C&K PCM12SMTR (or MSK-12C02),SW_SPDT_PCM12,choose,fit,Turns the 3.3V LDOs off; charging still works when off
-1,SW2,PTT,Tactile 5.2mm (TL3342 footprint),SW_SPST_TL3342,choose,fit,Push-to-talk
-1,SW3,BOOT,Tactile 5.2mm (TL3342 footprint),SW_SPST_TL3342,choose,fit,Hold at reset = MCUboot serial recovery
-1,SW4,VOL+,Tactile 5.2mm (TL3342 footprint),SW_SPST_TL3342,choose,fit,
-1,SW5,VOL-,Tactile 5.2mm (TL3342 footprint),SW_SPST_TL3342,choose,fit,
-1,SW6,RESET,Tactile 5.2mm (TL3342 footprint),SW_SPST_TL3342,choose,fit,
-1,TP1,VSYS,,TestPoint_Pad_D1.5mm,choose,fit,
-1,TP2,+3V3D,,TestPoint_Pad_D1.5mm,choose,fit,
-1,TP3,+3V3A,,TestPoint_Pad_D1.5mm,choose,fit,
-1,TP4,BAT+,,TestPoint_THTPad_D1.5mm_Drill0.7mm,choose,fit,Battery + wire pad
-1,TP5,BAT-,,TestPoint_THTPad_D1.5mm_Drill0.7mm,choose,fit,Battery - wire pad
-1,TP6,P0.18,,TestPoint_Pad_D1.5mm,choose,fit,Spare GPIO
-1,TP7,P0.02,,TestPoint_Pad_D1.5mm,choose,fit,Spare (NFC pins: set UICR to use as GPIO)
-1,TP8,P0.03,,TestPoint_Pad_D1.5mm,choose,fit,Spare (NFC pins: set UICR to use as GPIO)
-1,TP9,P0.05,,TestPoint_Pad_D1.5mm,choose,fit,Spare analog
-1,TP10,PTT_EXT,,TestPoint_Pad_D1.5mm,choose,fit,External PTT switch to GND
-1,TP11,TX,,TestPoint_Pad_D1.5mm,choose,fit,Console TX (nRF out)
-1,TP12,RX,,TestPoint_Pad_D1.5mm,choose,fit,Console RX (nRF in)
-1,TP13,GND,,TestPoint_Pad_D1.5mm,choose,fit,
-1,TP14,NTC,,TestPoint_THTPad_D1.5mm_Drill0.7mm,choose,fit,Pack thermistor (cut JP2)
-1,U1,MDBT53V-1M,"Raytac MDBT53V-1M (nRF5340, chip antenna)",Raytac_MDBT53V,C6300378,fit,"Footprint per Raytac spec Ver.D 2.2; module at board edge, antenna keep-out on all layers; normal-voltage mode (VDD=VDDH)"
-1,U2,TLV320AIC3204IRHBR,TLV320AIC3204IRHBR,Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm_ThermalVias,C24109,fit,NRND at TI; TLV320AIC3254IRHBR is a pin-compatible drop-in
-1,U3,OPA2365AIDR,"OPA2365AIDR (2.2-5.5V RRIO, 4.5nV/rtHz)",SOIC-8_3.9x4.9mm_P1.27mm,choose,fit,"Alternates: AD8656ARZ, OPA2350 (same SOIC-8 dual pinout)"
-1,U4,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,C7519,fit,Flow-through: pins 1-6 and 3-4 are the same line
-1,U5,CH340C,CH340C (internal oscillator),SOIC-16_3.9x9.9mm_P1.27mm,C84681,fit,Powered only from USB (U9) so it can't load the battery; alt CP2102N needs new layout
-1,U6,BQ24072RGTR,BQ24072RGTR,VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm_ThermalVias,choose,fit,Power path; OUT = VBAT+225mV (min 3.4V). EN1=H/EN2=L -> 500 mA USB limit. TMR open = default safety timer. Alt: BQ24073 (TD->different fn) - check before swapping
-3,"U7,U8,U9",LP5907MFX-3.3/NOPB,LP5907MFX-3.3/NOPB,SOT-23-5,C80670,fit,"+3V3A: codec LDOIN/HP, preamp. Alt TPS7A2033PDBVR / RT9080-33; +3V3D: nRF5340, codec IOVDD. Alt TPS7A2033PDBVR / RT9080-33; +3V3U: CH340C only (USB-powered)"
-1,Y1,32.768kHz,Epson FC-135 32.768kHz 9pF,Crystal_SMD_3215-2Pin_3.2x1.5mm,C32346,fit,Uses nRF internal load caps
+Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN (DigiKey/Mouser/Newark),Fit,Note
+6,"C1,C10,C15,C27,C35,C36",10uF,0805 X5R 10V,C_0805_2012Metric,C15850,CL21A106KAYNNNE,Samsung Electro-Mechanics,CL21A106KAYNNNE,fit,Bias filter; LDOIN pin 26; Module VDD bulk; REF pin 18; U6 BAT; U6 OUT
+10,"C2,C7,C8,C9,C12,C14,C16,C28,C43,C44",100nF,0603 X7R,C_0603_1608Metric,C14663,CC0603KRX7R9BB104,YAGEO,CC0603KRX7R9BB104,fit,AVDD pin 24; DVDD pin 29; IOVDD pin 6; LDOIN pin 26; Module VDD/VDDH; SAADC charge reservoir; U3 V+; U5 V3; U5 VCC; Unused IN1_R/IN2_L
+13,"C3,C4,C11,C13,C29,C30,C31,C37,C38,C39,C40,C41,C42",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Samsung Electro-Mechanics,CL10A105KB8NNNC,fit,"AVDD pin 24; DC/DC digital, Raytac ref 8.1.2 (C26); DC/DC main, Raytac ref 8.1.2 (C27); DVDD pin 29; To MICPGA-L (+); To MICPGA-L (-); U3 V+; U7 IN; U7 OUT; U8 IN; U8 OUT; U9 IN; U9 OUT"
+2,"C5,C6",DNP,0603 C0G,C_0603_1608Metric,-,,,,DNP,Optional external load cap
+2,"C17,C18",100uF,1206 X5R 6.3V,C_1206_3216Metric,C15008,CL31A107MQHNNNE,Samsung Electro-Mechanics,CL31A107MQHNNNE,fit,fc ~100 Hz into 16 ohm
+4,"C19,C20,C24,C25",100pF,0603 C0G,C_0603_1608Metric,C14858,CL10C101JB8NNNC,Samsung Electro-Mechanics,CL10C101JB8NNNC,fit,RF to GND; Rolloff ~160 kHz
+1,C21,470pF,0603 C0G,C_0603_1608Metric,C27694,CL10C471JB8NNNC,Samsung Electro-Mechanics,CL10C471JB8NNNC,fit,Differential RF
+2,"C22,C23",4.7uF,0805 X7R 16V (film better),C_0805_2012Metric,C1779,CL21A475KAQNNNE,Samsung Electro-Mechanics,CL21A475KAQNNNE,fit,Input coupling
+1,C26,22uF,0805 X5R 10V,C_0805_2012Metric,C45783,CL21A226MAQNNNE,Samsung Electro-Mechanics,CL21A226MAQNNNE,fit,DC gain = 1
+2,"C32,C33",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Samsung Electro-Mechanics,CL10A105KB8NNNC,DNP,DNP - fit to test mic straight into codec
+1,C34,4.7uF,0805 X7R 16V,C_0805_2012Metric,C1779,CL21A475KAQNNNE,Samsung Electro-Mechanics,CL21A475KAQNNNE,fit,U6 IN
+1,D1,GREEN,0603 green LED,LED_0603_1608Metric,C72043,19-217/GHC-YR1S2/3T,Lite-On,LTST-C191KGKT,fit,Status
+1,D2,AMBER,0603 amber/yellow LED,LED_0603_1608Metric,C72038,19-213/Y2C-CQ2R2L/3T(CY),Lite-On,LTST-C191KSKT,fit,Radio link
+1,D3,RED,0603 red LED,LED_0603_1608Metric,C2286,KT-0603R,Lite-On,LTST-C191KRKT,fit,"Charging (hardware, works with MCU off)"
+4,"D4,D5,D6,D7",ESD 5V,"Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523",D_SOD-523,C97640,"PESD5V0S1BB,115",Nexperia,"PESD5V0S1BB,115",fit,At jack
+2,"FB1,FB2",600R,Murata BLM18KG601SN1D 600R@100MHz,L_0603_1608Metric,C85833,BLM18KG601SN1D,Murata Electronics,BLM18KG601SN1D,fit,RF filter
+1,J1,HEADSET (TA5M),Switchcraft TRAPC5MX,Switchcraft_TRAPC5MX,not at LCSC,,Switchcraft,TRAPC5MX,fit,"Not at LCSC - hand-solder, buy from DigiKey/Mouser/Newark. Same jack and pinout as intercom_pcb J1-J4 (1 MIC+, 2 MIC-, 3 GND, 4 L, 5 R)"
+1,J2,USB-C,HRO TYPE-C-31-M-12,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,TYPE-C-31-M-12,Korean Hroparts Elec,TYPE-C-31-M-12,fit,
+1,J3,BATTERY 1S Li-ion,JST S2B-PH-SM4-TB,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,C295747,S2B-PH-SM4-TB(LF)(SN),JST,S2B-PH-SM4-TB(LF)(SN),fit,Use a protected cell. Check pack polarity - JST-PH packs are not standardized
+1,J4,SWD Tag-Connect,"Tag-Connect TC2030-CTX-NL (cable, no part on board)",Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,no part,,,,fit,Footprint only - not on BOM
+1,J5,SWD 10-pin 1.27mm,Samtec FTSH-105-01-L-DV-K,PinHeader_2x05_P1.27mm_Vertical_SMD,C5155080,FTSH-105-01-L-DV-K,Samtec,FTSH-105-01-L-DV-K,fit,Plugs straight into nRF5340 DK 'Debug out' / J-Link 10-pin cable
+1,JP1,GAIN_40dB,"solder jumper, open",SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,no part,,,,fit,Bridge for +40 dB
+1,JP2,NO_NTC,"solder jumper, bridged",SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm,no part,,,,fit,Cut if pack NTC wired to TP14
+2,"L1,L2",10uH,Murata LQM18DN100M70L 10uH 300mA 0603,L_0603_1608Metric,C713281,LQM18DN100M70L,Murata Electronics,LQM18DN100M70L,fit,"DC/DC digital, Raytac ref 8.1.2; DC/DC main, Raytac ref 8.1.2"
+2,"R1,R2",4.7k,0603 1% thick film,R_0603_1608Metric,C23162,0603WAF4701T5E,YAGEO,RC0603FR-074K7L,fit,I2C pull-up
+2,"R3,R4",1M,0603 1% thick film,R_0603_1608Metric,C22935,0603WAF1004T5E,YAGEO,RC0603FR-071ML,fit,VBAT/2 to AIN0
+5,"R5,R6,R7,R8,R24",1k,0603 1% thick film,R_0603_1608Metric,C21190,0603WAF1001T5E,YAGEO,RC0603FR-071KL,fit,Limits back-power when USB unplugged; Rg (26 dB)
+1,R9,2.2k,0603 1% thick film,R_0603_1608Metric,C4190,0603WAF2201T5E,YAGEO,RC0603FR-072K2L,fit,
+2,"R10,R34",100k,0603 1% thick film,R_0603_1608Metric,C25803,0603WAF1003T5E,YAGEO,RC0603FR-07100KL,fit,Codec held in reset until FW ready; LDOs off when SW1 open
+5,"R11,R12,R13,R14,R15",33,0603 1% thick film,R_0603_1608Metric,C23140,0603WAF330JT5E,YAGEO,RC0603FR-0733RL,fit,Near U1; Near U2
+2,"R16,R17",2.2,0603 1% thick film,R_0603_1608Metric,C22939,0603WAF220KT5E,YAGEO,RC0603FR-072R2L,fit,Output isolation
+8,"R18,R19,R22,R23,R26,R27,R30,R31",10k,0603 1% thick film,R_0603_1608Metric,C25804,0603WAF1002T5E,YAGEO,RC0603FR-0710KL,fit,Bleeder; EN1=H: 500 mA USB mode; Mid-rail bias; Rf A; Rf B; Stands in for pack NTC
+2,"R20,R21",22k,0603 1% thick film,R_0603_1608Metric,C31850,0603WAF2202T5E,YAGEO,RC0603FR-0722KL,fit,Input bias
+1,R25,249,0603 1% thick film,R_0603_1608Metric,C22919,0603WAF2490T5E,YAGEO,RC0603FR-07249RL,fit,Parallel Rg for 40 dB
+1,R28,1.8k,0603 1% thick film,R_0603_1608Metric,C4177,0603WAF1801T5E,YAGEO,RC0603FR-071K8L,fit,Charge current ~500 mA - set to ~0.5C of your cell
+1,R29,1.5k,0603 1% thick film,R_0603_1608Metric,C22843,0603WAF1501T5E,YAGEO,RC0603FR-071K5L,fit,Only used if EN2=H
+2,"R32,R33",5.1k,0603 1% thick film,R_0603_1608Metric,C23186,0603WAF5101T5E,YAGEO,RC0603FR-075K1L,fit,USB-C sink
+1,SW1,POWER,C&K PCM12SMTR,SW_SPDT_PCM12,C221841,PCM12SMTR,C&K,PCM12SMTR,fit,Turns the 3.3V LDOs off; charging still works when off
+1,SW2,PTT,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,fit,Push-to-talk
+1,SW3,BOOT,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,fit,Hold at reset = MCUboot serial recovery
+1,SW4,VOL+,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,fit,
+1,SW5,VOL-,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,fit,
+1,SW6,RESET,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,fit,
+1,TP1,VSYS,,TestPoint_Pad_D1.5mm,no part,,,,fit,
+1,TP2,+3V3D,,TestPoint_Pad_D1.5mm,no part,,,,fit,
+1,TP3,+3V3A,,TestPoint_Pad_D1.5mm,no part,,,,fit,
+1,TP4,BAT+,,TestPoint_THTPad_D1.5mm_Drill0.7mm,no part,,,,fit,Battery + wire pad
+1,TP5,BAT-,,TestPoint_THTPad_D1.5mm_Drill0.7mm,no part,,,,fit,Battery - wire pad
+1,TP6,P0.18,,TestPoint_Pad_D1.5mm,no part,,,,fit,Spare GPIO
+1,TP7,P0.02,,TestPoint_Pad_D1.5mm,no part,,,,fit,Spare (NFC pins: set UICR to use as GPIO)
+1,TP8,P0.03,,TestPoint_Pad_D1.5mm,no part,,,,fit,Spare (NFC pins: set UICR to use as GPIO)
+1,TP9,P0.05,,TestPoint_Pad_D1.5mm,no part,,,,fit,Spare analog
+1,TP10,PTT_EXT,,TestPoint_Pad_D1.5mm,no part,,,,fit,External PTT switch to GND
+1,TP11,TX,,TestPoint_Pad_D1.5mm,no part,,,,fit,Console TX (nRF out)
+1,TP12,RX,,TestPoint_Pad_D1.5mm,no part,,,,fit,Console RX (nRF in)
+1,TP13,GND,,TestPoint_Pad_D1.5mm,no part,,,,fit,
+1,TP14,NTC,,TestPoint_THTPad_D1.5mm_Drill0.7mm,no part,,,,fit,Pack thermistor (cut JP2)
+1,U1,MDBT53V-1M,"Raytac MDBT53V-1M (nRF5340, chip antenna)",Raytac_MDBT53V,C6300378,MDBT53V-1M,Raytac,MDBT53V-1M,fit,"Footprint per Raytac spec Ver.D 2.2; module at board edge, antenna keep-out on all layers; normal-voltage mode (VDD=VDDH)"
+1,U2,TLV320AIC3204IRHBR,TLV320AIC3204IRHBR,Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm_ThermalVias,C24109,TLV320AIC3204IRHBR,Texas Instruments,TLV320AIC3204IRHBR,fit,NRND at TI; TLV320AIC3254IRHBR is a pin-compatible drop-in
+1,U3,OPA2365AIDR,"OPA2365AIDR (2.2-5.5V RRIO, 4.5nV/rtHz)",SOIC-8_3.9x4.9mm_P1.27mm,C130011,OPA2365AIDR,Texas Instruments,OPA2365AIDR,fit,"Alternates: AD8656ARZ, OPA2350 (same SOIC-8 dual pinout)"
+1,U4,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,C7519,USBLC6-2SC6,STMicroelectronics,USBLC6-2SC6,fit,Flow-through: pins 1-6 and 3-4 are the same line
+1,U5,CH340C,CH340C (internal oscillator),SOIC-16_3.9x9.9mm_P1.27mm,C84681,CH340C,WCH,CH340C,fit,Powered only from USB (U9) so it can't load the battery; alt CP2102N needs new layout
+1,U6,BQ24072RGTR,BQ24072RGTR,VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm_ThermalVias,C140288,BQ24072RGTR,Texas Instruments,BQ24072RGTR,fit,Power path; OUT = VBAT+225mV (min 3.4V). EN1=H/EN2=L -> 500 mA USB limit. TMR open = default safety timer. Alt: BQ24073 (TD->different fn) - check before swapping
+3,"U7,U8,U9",LP5907MFX-3.3/NOPB,LP5907MFX-3.3/NOPB,SOT-23-5,C80670,LP5907MFX-3.3/NOPB,Texas Instruments,LP5907MFX-3.3/NOPB,fit,"+3V3A: codec LDOIN/HP, preamp. Alt TPS7A2033PDBVR / RT9080-33; +3V3D: nRF5340, codec IOVDD. Alt TPS7A2033PDBVR / RT9080-33; +3V3U: CH340C only (USB-powered)"
+1,Y1,32.768kHz,TXC 9H03200033 32.768kHz 9pF 20ppm,Crystal_SMD_3215-2Pin_3.2x1.5mm,C409342,9H03200033,TXC,9H03200033,fit,9pF to match nRF5340 internal load caps (max 9pF); was 12.5pF C32346
