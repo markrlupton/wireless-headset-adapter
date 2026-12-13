@@ -43,5 +43,6 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 4. PCB started 2026-12-13: `scripts/pcb.py` (run with KiCad's python, see its docstring) writes a placed, unrouted
    50x70 mm 4-layer board: antenna top with full-width keep-out, J1/SW1/J2 on the bottom edge, J3 right edge,
    GND on all four layers, stitching vias round the module. **Once anyone hand-edits the .kicad_pcb in KiCad, stop
-   running pcb.py: it rebuilds the board from scratch.** Next: tighten DC/DC + decoupling at the module pins,
-   battery pads TP4/TP5/TP14 next to J3, then route (I2S, codec analog, power), then DRC.
+   running pcb.py: it rebuilds the board from scratch.** Placement tightened 2026-12-13 (DC/DC column
+   at module pins, crystal under XL1/XL2, passives packed nearest their pins, battery pads under J3). Next: route
+   (DC/DC + decoupling first, then I2S, codec analog, power), add GND vias round the module, then DRC.

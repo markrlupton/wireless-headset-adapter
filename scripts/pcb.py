@@ -98,8 +98,16 @@ FIXED = {
     "U3": (10.0, 33.0, 0),          # mic preamp
     "U2": (25.0, 34.0, 0),          # codec
     "J3": (44.6, 33.0, 90),         # battery, cable out the right edge
-    "U7": (34.0, 39.5, 0), "U8": (34.0, 44.0, 0), "U9": (34.0, 48.5, 0),
-    "U5": (44.5, 44.5, 0),          # CH340C
+    "U7": (32.2, 39.5, 0), "U8": (32.2, 44.0, 0), "U9": (32.2, 48.5, 0),
+    "U5": (44.2, 47.6, 90),         # CH340C, turned flat so its passives fit above it
+    # DC/DC parts in a column right against the module's DCC/DECR/DCCD/DECD/VDDH pins (35/37/31/33/29),
+    # pad 1 of each facing the module
+    "C3": (31.6, 6.6, 0), "L1": (31.6, 8.4, 0), "L2": (31.6, 10.1, 0), "C4": (31.6, 11.8, 0),
+    "C2": (31.6, 13.5, 0), "C1": (34.6, 12.6, 90),
+    # 32.768 kHz crystal straight below XL1/XL2 (pins 23/24), DNP load caps under it
+    "Y1": (25.75, 15.3, 0), "C5": (24.5, 18.0, 90), "C6": (27.0, 18.0, 90),
+    # battery wire pads (BAT+, BAT-, NTC) in a row just below the JST
+    "TP4": (41.0, 39.6, 0), "TP5": (43.8, 39.6, 0), "TP14": (46.6, 39.6, 0),
     "J1": (13.0, H - 10.03, -90),   # mini-XLR, nose on the bottom edge
     "J2": (35.0, H - 3.9, 0),       # USB-C, opening on the bottom edge
     "SW1": (24.5, H - 3.2, 0),      # power slide switch, actuator on the bottom edge, between jack and USB
@@ -120,9 +128,9 @@ BLOCK_OF_IC = {"U1": "MCU", "J5": "MCU", "U2": "CODEC", "U3": "PRE", "J1": "PRE"
 REGION = {                      # free area each block's passives are packed into (x1, y1, x2, y2)
     "MCU":   (2.5, 14.3, 47.5, 20.6),
     "PRE":   (1.5, 28.0, 19.5, 49.0),
-    "CODEC": (19.5, 28.0, 31.0, 49.5),
-    "LDO":   (30.5, 37.0, 39.5, 51.0),
-    "UART":  (39.5, 38.5, 49.0, 51.0),
+    "CODEC": (19.5, 28.0, 30.0, 49.5),
+    "LDO":   (30.0, 36.5, 39.0, 52.5),
+    "UART":  (39.5, 41.0, 49.0, 43.8),
     "CHG":   (19.5, 50.5, 49.0, 63.5),
 }
 SIDE_BLOCK = {}                 # parts with no signal link to an IC
@@ -161,25 +169,47 @@ def block_for(ref):
 def overlaps(r, side):
     return any(any(c in q[4] for c in side) and not (r[2] <= q[0] or r[0] >= q[2] or r[3] <= q[1] or r[1] >= q[3]) for q in RECTS)
 
-def pack(ref, region, side="F"):
+PLACED = set(FIXED)
+def pad_xy(pd):
+    v = pd.GetPosition(); return (pcbnew.ToMM(v.x) - ORG[0], pcbnew.ToMM(v.y) - ORG[1])
+def target(ref, region):
+    """Mean position of the already-placed pads this part connects to (power nets: only pads in its own block)."""
+    blk = block_for(ref); pts = []
+    for n in {PINNET[k] for k in PINNET if k[0] == ref} - {"GND"}:
+        for r in PLACED:
+            if r == ref or (n in POWER and BLOCK_OF_IC.get(r, block_for(r) if r in COMPS else None) != blk): continue
+            pts += [pad_xy(pd) for pd in FP[r].Pads() if pd.GetNetname() == n]
+    if not pts: return ((region[0] + region[2]) / 2, (region[1] + region[3]) / 2)
+    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+
+def pack(ref, region, side="F", step=0.5):
     f = FP[ref]
-    f.SetPosition(P(0, 0)); f.SetOrientationDegrees(0)
-    if side == "B": f.Flip(P(0, 0), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
-    x1, y1, x2, y2 = crt(f); w, h = x2 - x1, y2 - y1
-    if any(pd.GetAttribute() == pcbnew.PAD_ATTRIB_PTH for pd in f.Pads()): side = "FB"
-    y = region[1]
-    while y + h <= region[3] + 1e-6:
-        x = region[0]
-        while x + w <= region[2] + 1e-6:
-            r = (x, y, x + w, y + h)
-            if not overlaps(r, side):
-                f.SetPosition(P(x - x1, y - y1)); RECTS.append((*r, side)); return True
-            x += 0.25
-        y += 0.25
-    return False
+    tx, ty = target(ref, region)
+    th = any(pd.GetAttribute() == pcbnew.PAD_ATTRIB_PTH for pd in f.Pads())
+    best = None
+    for rot in (0, 90):
+        f.SetPosition(P(0, 0)); f.SetOrientationDegrees(rot)
+        if side == "B" and not f.IsFlipped(): f.Flip(P(0, 0), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        x1, y1, x2, y2 = crt(f); w, h = x2 - x1, y2 - y1
+        sd = "FB" if th else side
+        y = region[1]
+        while y + h <= region[3] + 1e-6:
+            x = region[0]
+            while x + w <= region[2] + 1e-6:
+                d = (x + w / 2 - tx) ** 2 + (y + h / 2 - ty) ** 2
+                if (best is None or d < best[0]) and not overlaps((x, y, x + w, y + h), sd):
+                    best = (d, rot, x - x1, y - y1, (x, y, x + w, y + h), sd)
+                x += step
+            y += step
+    if best is None: return False
+    _, rot, px, py, r, sd = best
+    f.SetPosition(P(0, 0)); f.SetOrientationDegrees(rot); f.SetPosition(P(px, py))
+    RECTS.append((*r, sd)); PLACED.add(ref); return True
 
 loose = [r for r in COMPS if r not in FIXED and not r.startswith("TP")]
-order = sorted(loose, key=lambda r: (block_for(r), r[0], int("".join(c for c in r if c.isdigit()))))
+# parts that sit between two ICs go after the ones that hang off a single IC
+PACK_ORDER = ["MCU", "LDO", "UART", "CHG", "CODEC", "PRE"]   # tightest areas first
+order = sorted(loose, key=lambda r: (PACK_ORDER.index(block_for(r)), r[0], int("".join(c for c in r if c.isdigit()))))
 def pack_any(r):
     b = block_for(r)
     if pack(r, REGION[b]): return True
@@ -189,7 +219,7 @@ def pack_any(r):
     return pack(r, REGION[b], side="B") and (print("on back:", r, b) or True)
 failed = [r for r in order if not pack_any(r)]
 # test points on the back, spread over the middle of the board
-for r in sorted((r for r in COMPS if r.startswith("TP")), key=lambda r: int(r[2:])):
+for r in sorted((r for r in COMPS if r.startswith("TP") and r not in FIXED), key=lambda r: int(r[2:])):
     if not pack(r, (3.0, 28.0, 47.0, 48.0), side="B"): failed.append(r)
 if failed:
     print("could not place:", failed)
@@ -223,10 +253,9 @@ x = 1.0
 while x <= W - 1.0:
     if not (20.2 < x < 29.8) and 7.0 < x < W - 7.0: via(x, ANT_BAND + 0.7)
     x += 1.5
-# around the module (Raytac: plenty of GND vias, especially at the corners)
-for y in (ANT_BAND + 0.7, 6.5, 8.5, 10.5, 12.5, 13.6):
-    via(20.3, y); via(29.7, y)
-for x in (21.5, 23.5, 25.0, 26.5, 28.5): via(x, 13.6)
+# module corners (Raytac: GND vias especially at the four corners). The sides and bottom are left open:
+# the left column, bottom row and DC/DC pins all fan out there. Add more GND vias by hand once routed.
+for x, y in ((20.3, ANT_BAND + 0.7), (29.7, ANT_BAND + 0.7), (20.3, 13.6), (29.7, 13.6)): via(x, y)
 
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 out = os.path.join(ROOT, f"{PROJ}.kicad_pcb")
