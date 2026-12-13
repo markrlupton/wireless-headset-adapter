@@ -1,0 +1,39 @@
+# Wireless Headset Adapter — notes for Claude
+
+RaceLink wireless headset adapter, Rev 0.1. The KiCad schematic is done; there's no PCB yet. The owner uses KiCad 10 on macOS
+(`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`).
+
+## What it is
+A small battery box that one analog racing headset plugs into: a 5-pin mini-XLR, Switchcraft TRAPC5MX, with the same pinout as
+markrlupton/intercom_pcb (1 MIC+, 2 MIC-, 3 GND, 4 L, 5 R). It links to the intercom over 2.4 GHz. Up to 4 adapters per
+intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must stay under 10 ms**: do it in the codec
+(analog bypass) or the MCU, never through the radio or the LC3 encoder.
+
+## Rules for this repo
+- The schematic, symbol lib, BOMs and `fab/expected_nets.json` are **generated**. Edit `scripts/gen.py` and run
+  `python3 scripts/gen.py .`; don't hand-edit the `.kicad_sch`.
+- `scripts/fp_mdbt53v.py` generates `lib/adapter.pretty/Raytac_MDBT53V.kicad_mod` from Raytac spec Ver.D sec 2.2
+  (including the antenna keep-out zone).
+- After regenerating, export the netlist and check that every pin matches `fab/expected_nets.json`, then run ERC.
+- Parts: 0805/0603 preferred (0402 only if needed), every part on the JLC BOM (the owner marks hand-solder parts DNP),
+  parts with easy alternates, no THAT Corp parts.
+
+## Key design facts
+- MDBT53V-1M (nRF5340) has **no USB pins**. USB-C is power plus CH340C serial only.
+- Normal-voltage mode: VDD = VDDH = +3V3D. DC/DC parts per Raytac ref 8.1.2: L1 10uH DCC->DECR, L2 10uH DCCD->DECD,
+  1uF on each. DCCH open. 32.768 kHz crystal on P0.00/P0.01 (internal load caps).
+- TLV320AIC3204 at I2C 0x18. Mic into MICPGA-L: IN1_L(+)/IN2_R(-). IN3_L/R is a DNP direct-mic option. Headset is driven from
+  HPL/HPR through 100uF AC coupling.
+- OPA2365 balanced mic preamp: 26 dB, or 40 dB with JP1 bridged.
+- Power: USB-C -> BQ24072 (EN1=H/EN2=L, 500 mA) -> VSYS -> LP5907-3.3 x2 (+3V3D, +3V3A). The third LP5907 runs from VBUS
+  and feeds only the CH340C. SW1 cuts the 3.3 V LDOs while charging keeps working. Battery: JST-PH + THT pads (BAT+, BAT-, NTC).
+- Programming: 10-pin 1.27 mm Cortex SWD (nRF5340 DK debug-out) + Tag-Connect TC2030-NL, then MCUboot serial recovery over
+  the CH340C.
+- README.md has the pin map and open items.
+
+## Next steps
+1. Run ERC in KiCad 10 and fix anything real.
+2. Check the MDBT53V footprint against Raytac's official footprint package.
+3. Pick the LCSC numbers marked "choose" in `fab/*_BOM_full.csv`.
+4. Start the PCB: module at the board edge with the antenna keep-out widened to the edge, lots of GND vias around the
+   module corners, and the mic front end far from the radio and the charger.
