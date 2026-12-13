@@ -70,3 +70,25 @@ DIST = {
 
 # Not stocked by DigiKey / Mouser / Newark: buy these few from LCSC even for a western order.
 LCSC_ONLY = {"CH340C", "TYPE-C-31-M-12"}
+
+# JLCPCB assembly library status and stock, read from jlcpcb.com/partdetail/<C#> on 2026-12-13.
+# Extended parts cost a per-order setup fee each; stock is a snapshot (None = page showed none).
+JLC_DATE = "2026-12-13"
+JLC = {
+    "C15850": ("Basic", 9368336), "C14663": ("Basic", 37328618), "C15849": ("Basic", 15016569),
+    "C15008": ("Basic", 1349608), "C14858": ("Basic", 5785673), "C27694": ("Extended", 5255),
+    "C1779": ("Basic", 2019487), "C45783": ("Basic", 4178855),
+    "C23162": ("Basic", 18560519), "C22935": ("Basic", 5751413), "C21190": ("Basic", 34953587),
+    "C4190": ("Basic", 5431220), "C25803": ("Basic", 18242331), "C23140": ("Basic", 3857253),
+    "C22939": ("Basic", 196037), "C25804": ("Basic", 45629851), "C31850": ("Basic", 2354118),
+    "C22919": ("Extended", 79347), "C4177": ("Basic", 525491), "C22843": ("Basic", 2850009),
+    "C23186": ("Basic", 14016781),
+    "C713281": ("Extended", 7589), "C85833": ("Extended", 1449327),
+    "C72043": ("Extended", 0), "C72038": ("Extended", 0), "C2286": ("Basic", 10114786),
+    "C97640": ("Extended", 22382), "C409342": ("Extended", 8705),
+    "C6300378": ("Extended", 0), "C24109": ("Extended", 404), "C130011": ("Extended", 8328),
+    "C7519": ("Extended", 4505), "C84681": ("Extended", None), "C140288": ("Extended", 5400),
+    "C80670": ("Extended", 40176),
+    "C165948": ("Extended", 189092), "C295747": ("Extended", 0), "C5155080": ("Extended", 5464),
+    "C221841": ("Extended", 6355), "C2918453": ("Extended", 0),
+}

@@ -16,6 +16,9 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 - `scripts/fp_mdbt53v.py` generates `lib/adapter.pretty/Raytac_MDBT53V.kicad_mod` from Raytac spec Ver.D sec 2.2
   (including the antenna keep-out zone).
 - After regenerating, export the netlist and check that every pin matches `fab/expected_nets.json`, then run ERC.
+- Assembly split (Rev 0.1 prototype): JLC places **Basic** library parts only; the owner hand-solders every Extended
+  part plus J1 (status in `scripts/sourcing.py` JLC dict). The JLC BOM holds the Basic lines; the DigiKey/Mouser/Newark
+  BOMs hold the hand-solder lines. U1 comes from Amazon/DigiKey.
 - Parts: 0805/0603 preferred (0402 only if needed), every part on the JLC BOM (the owner marks hand-solder parts DNP),
   parts with easy alternates, no THAT Corp parts.
 
@@ -33,9 +36,12 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 - README.md has the pin map and open items.
 
 ## Next steps
-1. Run ERC in KiCad 10 and fix anything real.
+1. ~~Run ERC~~ done 2026-12-13: 0 violations, netlist matches expected_nets.json.
 2. ~~Check the MDBT53V footprint against Raytac spec~~ done 2026-12-13: fixed column x (0.6/1.55/6.25/7.2). Raytac's CAD package is behind their Support page (not public), so only the spec drawing was checked.
 3. ~~Pick LCSC numbers~~ done 2026-12-13. `scripts/sourcing.py` maps each LCSC part to a global MPN; gen.py writes
    `fab/*_BOM_{JLC,full,DigiKey,Mouser,Newark}.csv`. Still to verify: TL3342 LCSC C2918453 and MDBT53V stock (LCSC was out).
-4. Start the PCB: module at the board edge with the antenna keep-out widened to the edge, lots of GND vias around the
-   module corners, and the mic front end far from the radio and the charger.
+4. PCB started 2026-12-13: `scripts/pcb.py` (run with KiCad's python, see its docstring) writes a placed, unrouted
+   50x70 mm 4-layer board: antenna top with full-width keep-out, J1/SW1/J2 on the bottom edge, J3 right edge,
+   GND on all four layers, stitching vias round the module. **Once anyone hand-edits the .kicad_pcb in KiCad, stop
+   running pcb.py: it rebuilds the board from scratch.** Next: tighten DC/DC + decoupling at the module pins,
+   battery pads TP4/TP5/TP14 next to J3, then route (I2S, codec analog, power), then DRC.

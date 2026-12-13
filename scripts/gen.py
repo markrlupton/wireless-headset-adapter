@@ -543,6 +543,15 @@ open(f"{OUT}/fp-lib-table", "w").write('(fp_lib_table\n  (lib (name "adapter")(t
 open(f"{OUT}/{PROJ}.kicad_pro", "w").write(json.dumps({"meta": {"filename": f"{PROJ}.kicad_pro", "version": 1}}, indent=2))
 
 # ---------------------------------------------------------------- BOMs
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sourcing
+# Assembly split (owner's choice for Rev 0.1): JLC places only Basic library parts; the owner hand-solders
+# everything else (Extended parts, the TRAPC5MX jack), buying those from DigiKey/Mouser/Newark or LCSC.
+def by_jlc(lcsc): return bool(lcsc) and sourcing.JLC.get(lcsc, ("",))[0] == "Basic"
+def jlc(lcsc):
+    if not lcsc: return ("", "")
+    st, qty = sourcing.JLC.get(lcsc, ("unchecked", None))
+    return (st, "unknown" if qty is None else qty)
 def refkey(r):
     m = re.match(r"([A-Z]+)(\d+)", r); return (m.group(1), int(m.group(2)))
 grp = defaultdict(list)
@@ -551,19 +560,18 @@ for p in PARTS:
 rows = sorted(grp.items(), key=lambda kv: refkey(sorted(kv[1], key=refkey)[0]))
 os.makedirs(f"{OUT}/fab", exist_ok=True)
 with open(f"{OUT}/fab/{PROJ}_BOM_JLC.csv", "w", newline="") as f:
-    w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
+    w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "JLC Library", "JLC Stock"])
     for (val, fp, mpn, lcsc, dnp), refs in rows:
-        if dnp or refs[0].startswith(("JP", "TP")) or refs == ["J4"] or not lcsc: continue
-        w.writerow([val, ",".join(sorted(refs, key=refkey)), fp.split(":")[1], lcsc])
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import sourcing
+        if dnp or refs[0].startswith(("JP", "TP")) or refs == ["J4"] or not by_jlc(lcsc): continue
+        st, qty = jlc(lcsc)
+        w.writerow([val, ",".join(sorted(refs, key=refkey)), fp.split(":")[1], lcsc, st, qty])
 def no_part(refs): return refs[0].startswith(("JP", "TP")) or refs == ["J4"]
 def global_mpn(mpn, lcsc):
     if lcsc: return sourcing.LCSC[lcsc][2:]
     return sourcing.NO_LCSC.get(mpn, ("", ""))
 with open(f"{OUT}/fab/{PROJ}_BOM_full.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["Qty", "Designator", "Value", "Description / MPN", "Footprint", "LCSC", "LCSC MPN",
-                                   "Manufacturer", "MPN (DigiKey/Mouser/Newark)", "Fit", "Note"])
+                                   "Manufacturer", "MPN (DigiKey/Mouser/Newark)", "JLC Library", "JLC Stock", "Assembly", "Fit", "Note"])
     for (val, fp, mpn, lcsc, dnp), refs in rows:
         notes = sorted({p["note"] for p in PARTS if p["ref"] in refs and p["note"]})
         if no_part(refs): lc = "no part"
@@ -572,8 +580,9 @@ with open(f"{OUT}/fab/{PROJ}_BOM_full.csv", "w", newline="") as f:
         else: lc = "-" if dnp else "choose"
         mfr, gm = global_mpn(mpn, lcsc) if not no_part(refs) else ("", "")
         w.writerow([len(refs), ",".join(sorted(refs, key=refkey)), val, mpn, fp.split(":")[1], lc,
-                    sourcing.LCSC[lcsc][1] if lcsc else "", mfr, gm, "DNP" if dnp else "fit", "; ".join(notes)])
-# Distributor upload BOMs: one row per fitted, orderable line; quantity is per board.
+                    sourcing.LCSC[lcsc][1] if lcsc else "", mfr, gm, *jlc(lcsc), "" if no_part(refs) or dnp else ("JLC" if by_jlc(lcsc) else "hand"),
+                    "DNP" if dnp else "fit", "; ".join(notes)])
+# Distributor upload BOMs: the hand-solder parts only (JLC supplies the Basic ones); quantity is per board.
 DIST_FMT = {
     "DigiKey": ("digikey", ["Digi-Key Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Customer Reference", "Note"]),
     "Mouser":  ("mouser",  ["Mouser Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Customer Part Number", "Note"]),
@@ -584,7 +593,7 @@ for dist, (key, hdr) in DIST_FMT.items():
         w = csv.writer(f); w.writerow(hdr)
         merged = {}
         for (val, fp, mpn, lcsc, dnp), refs in rows:
-            if dnp or no_part(refs): continue
+            if dnp or no_part(refs) or by_jlc(lcsc): continue
             mfr, gm = global_mpn(mpn, lcsc)
             assert gm, f"no MPN for {refs}"
             m = merged.setdefault(gm, dict(mfr=mfr, refs=[], lcsc=lcsc))
