@@ -17,7 +17,8 @@ right_i = {36: 4.5, 34: 3.75, 32: 3.0, 30: 2.25, 28: 1.5}
 right_o = {39: 8.4, 38: 5.625, 37: 4.875, 35: 4.125, 33: 3.375, 31: 2.625, 29: 1.875}
 
 pads = []
-for d, x in ((left_o, 0.525), (left_i, 1.275), (right_i, 6.525), (right_o, 7.275)):
+# Column x from the labels above each column (0.6 / 1.55 / 6.25 / 7.2), NOT the bottom-row x labels.
+for d, x in ((left_o, 0.6), (left_i, 1.55), (right_i, 6.25), (right_o, 7.2)):
     for n, y in d.items(): pads.append((n, *k(x, y), 0.55, 0.4))
 for n, x in bottom.items(): pads.append((n, *k(x, 0.6), 0.4, 0.55))
 assert sorted(p[0] for p in pads) == list(range(1, 40)), "pad set"

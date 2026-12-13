@@ -33,7 +33,7 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 
 ## Next steps
 1. Run ERC in KiCad 10 and fix anything real.
-2. Check the MDBT53V footprint against Raytac's official footprint package.
+2. ~~Check the MDBT53V footprint against Raytac spec~~ done 2026-12-13: fixed column x (0.6/1.55/6.25/7.2). Raytac's CAD package is behind their Support page (not public), so only the spec drawing was checked.
 3. Pick the LCSC numbers marked "choose" in `fab/*_BOM_full.csv`.
 4. Start the PCB: module at the board edge with the antenna keep-out widened to the edge, lots of GND vias around the
    module corners, and the mic front end far from the radio and the charger.
