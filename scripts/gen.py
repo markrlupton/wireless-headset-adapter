@@ -198,7 +198,7 @@ def_ic("USB_C_Power_Data", width=15.24, refp="J", left=[], right=[
     ("A4", "VBUS", pa), ("A9", "VBUS", pa), ("B4", "VBUS", pa), ("B9", "VBUS", pa), None,
     ("A5", "CC1", pa), ("B5", "CC2", pa), None, ("A6", "D+", pa), ("B6", "D+", pa), ("A7", "D-", pa), ("B7", "D-", pa), None,
     ("A8", "SBU1", pa), ("B8", "SBU2", pa), None,
-    ("A1", "GND", pa), ("A12", "GND", pa), ("B1", "GND", pa), ("B12", "GND", pa), ("S1", "SHIELD", pa)])
+    ("A1", "GND", pa), ("A12", "GND", pa), ("B1", "GND", pa), ("B12", "GND", pa), ("SH", "SHIELD", pa)])   # SH: the HRO footprint names its 4 shell tabs SH
 def_ic("MiniXLR5_Male", width=12.7, refp="J", left=[("1", "MIC+", pa), ("2", "MIC-", pa), ("3", "GND", pa), ("4", "SPK_L", pa), ("5", "SPK_R", pa)], right=[])
 def_ic("Battery_JST_PH2", width=10.16, refp="J", left=[("1", "BAT+", pa), ("2", "BAT-", pa)], right=[])
 def_ic("Battery_18650_Holder", width=10.16, refp="BT", left=[("1", "+", pa), ("2", "-", pa)], right=[])
@@ -254,7 +254,7 @@ add("J1", "MiniXLR5_Male", "HEADSET (TA5M)", FP["XLR5"], 563.88, 109.22, {
 add("J2", "USB_C_Power_Data", "USB-C", FP["USBC"], 33.02, 297.18, {
     "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A5": "CC1", "B5": "CC2",
     "A6": "USB_DP", "B6": "USB_DP", "A7": "USB_DM", "B7": "USB_DM", "A8": None, "B8": None,
-    "A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "S1": "GND"},
+    "A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "SH": "GND"},
     mpn="HRO TYPE-C-31-M-12", lcsc="C165948")
 add("U4", "USBLC6-2SC6", "USBLC6-2SC6", FP["SOT236"], 93.98, 294.64, {
     "1": "USB_DP", "6": "USB_DP", "3": "USB_DM", "4": "USB_DM", "5": "VBUS", "2": "GND"},
@@ -316,8 +316,6 @@ groups = [
     ("L2", "L", "10uH", "L0603", "DCCD", "DECD", "Murata LQM18DN100M70L 10uH 300mA 0603", "C713281", "DC/DC digital, Raytac ref 8.1.2"),
     ("C4", "C", "1uF", "C0603", "DECD", "GND", "0603 X7R 16V", "C15849", "DC/DC digital, Raytac ref 8.1.2 (C26)"),
     ("Y1", "Crystal", "32.768kHz", "XTAL", "XL1", "XL2", "TXC 9H03200033 32.768kHz 9pF 20ppm", "C409342", "9pF to match nRF5340 internal load caps (max 9pF); was 12.5pF C32346"),
-    ("C5", "C", "DNP", "C0603", "XL1", "GND", "0603 C0G", "", "Optional external load cap", True),
-    ("C6", "C", "DNP", "C0603", "XL2", "GND", "0603 C0G", "", "Optional external load cap", True),
     ("R1", "R", "4.7k", "R0603", "+3V3D", "I2C_SDA", R0603, "C23162", "I2C pull-up"),
     ("R2", "R", "4.7k", "R0603", "+3V3D", "I2C_SCL", R0603, "C23162", "I2C pull-up"),
     ("R3", "R", "1M", "R0603", "VBAT", "VBAT_SENSE", R0603, "C22935", "VBAT/2 to AIN0"),
@@ -418,8 +416,10 @@ groups = [
     ("L3", "L", "2.2uH", "L2016", "AMP_SW1", "AMP_SW2", "Murata DFE201612P-2R2M=P2 2.2uH 2.1A", "C79317", "TPS65135 inductor (datasheet: 2.2uH, Isat >= 1A)"),
     ("C45", "C", "10uF", "C0805", "VSYS", "GND", "0805 X5R 10V", "C15850", "U11 VIN"),
     ("C46", "C", "100nF", "C0603", "VAUX", "GND", "0603 X7R", "C14663", "U11 VAUX (required for stability)"),
-    ("C47", "C", "10uF", "C0805", "+5VA", "GND", "0805 X5R 10V", "C15850", "U11 OUTP, also U10 V+ decoupling"),
-    ("C48", "C", "10uF", "C0805", "-5VA", "GND", "0805 X5R 10V", "C15850", "U11 OUTN, also U10 V- decoupling"),
+    ("C47", "C", "10uF", "C0805", "+5VA", "GND", "0805 X5R 10V", "C15850", "U11 OUTP"),
+    ("C48", "C", "10uF", "C0805", "-5VA", "GND", "0805 X5R 10V", "C15850", "U11 OUTN"),
+    ("C49", "C", "100nF", "C0603", "+5VA", "GND", "0603 X7R", "C14663", "U10 V+ pin 2"),
+    ("C50", "C", "100nF", "C0603", "-5VA", "GND", "0603 X7R", "C14663", "U10 V- pin 4"),
     ("R37", "R", "300k", "R0603", "+5VA", "AMP_FB", R0603, "C23024", "VPOS = +4.96 V"),
     ("R38", "R", "100k", "R0603", "AMP_FB", "AMP_FBG", R0603, "C25803", "12 uA divider"),
     ("R39", "R", "402k", "R0603", "AMP_FBG", "-5VA", R0603, "C23048", "VNEG = -4.98 V"),
@@ -574,7 +574,9 @@ symlib = "(kicad_symbol_lib (version 20220914) (generator wha_gen)\n" + "\n".joi
 open(f"{OUT}/lib/{LIBN}.kicad_sym", "w").write(symlib)
 open(f"{OUT}/sym-lib-table", "w").write(f'(sym_lib_table\n  (lib (name "{LIBN}")(type "KiCad")(uri "${{KIPRJMOD}}/lib/{LIBN}.kicad_sym")(options "")(descr "Adapter symbols"))\n)\n')
 open(f"{OUT}/fp-lib-table", "w").write('(fp_lib_table\n  (lib (name "adapter")(type "KiCad")(uri "${KIPRJMOD}/lib/adapter.pretty")(options "")(descr "Adapter footprints"))\n)\n')
-open(f"{OUT}/{PROJ}.kicad_pro", "w").write(json.dumps({"meta": {"filename": f"{PROJ}.kicad_pro", "version": 1}}, indent=2))
+# only a stub when missing: pcb.py and route.py keep the board rules and net classes in this file
+if not os.path.exists(f"{OUT}/{PROJ}.kicad_pro"):
+    open(f"{OUT}/{PROJ}.kicad_pro", "w").write(json.dumps({"meta": {"filename": f"{PROJ}.kicad_pro", "version": 1}}, indent=2))
 
 # ---------------------------------------------------------------- BOMs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

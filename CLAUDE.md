@@ -49,4 +49,13 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
    Freerouting (CLI v2.6.0, not in the repo), adds GND stitching vias and refills. Run order: gen.py, pcb.py, route.py.
    **Once anyone hand-edits the .kicad_pcb in KiCad, stop running pcb.py and route.py: they rebuild the board.**
    2026-12-13 respin: OPA1622 amp + TPS65135 added, headset DC coupled, +3V3A LDO merged into +3V3D (FB3), 18650 holder.
-   Next: review the autorouted critical nets (DC/DC loops, TPS65135 loop, mic front end, crystal), then DRC.
+   Critical-net review done 2026-12-13: pcb.py now pins every decoupling cap, converter inductor, feedback/gain
+   resistor and jack ESD part to its IC pin (ANCHORS), keeps fan-out lanes clear in front of the codec's I2S pins
+   and pins 30-31 and the OPA1622's EN pin, and Y1 is turned so XL1/XL2 don't cross. route.py runs Freerouting with
+   its fallback off and neck width 0.3 mm (the default fallback necked VSYS/+3V3D to 0.15 mm), re-runs up to 3
+   rounds, then widens any thin supply track. Audio class is 0.2 mm; DVDD is in the default class.
+   Added C49/C50 (100 nF at OPA1622 V+/V-); dropped DNP crystal caps C5/C6. J2's shield pin is now SH (was S1, which
+   matched no pad, so the USB-C shell had no net). gen.py no longer overwrites an existing .kicad_pro (that wiped
+   the board rules and net classes). DRC: 0 unconnected, no clearance/width errors; board pads match
+   expected_nets.json (405/405).
+   Next: hand-review in KiCad (silk cleanup, the 6 starved-thermal notes on QFN thermal vias), then fab outputs.

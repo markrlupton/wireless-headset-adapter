@@ -5,13 +5,15 @@
   $KP scripts/route.py . /path/to/freerouting-cli [passes]
 
 Freerouting is not in the repo: get the CLI build from github.com/freerouting/freerouting/releases (v2.6.0 used).
-Steps: set net classes and layer roles -> export Specctra DSN -> freerouting -> import SES -> refill zones -> save.
+Steps: set net classes and layer roles -> export Specctra DSN -> freerouting (fallback neck-down off; up to three
+rounds until nothing is left unrouted) -> import SES -> widen any necked supply traces -> GND ties and stitching
+vias -> refill zones -> save. Takes about 4-10 minutes.
 Run it only on a board straight out of scripts/pcb.py: it routes whatever is unrouted, and pcb.py throws routing away.
 
 Layers: F.Cu signal, In1.Cu solid GND plane (marked as a power layer, so nothing is routed on it),
 In2.Cu signal with GND fill, B.Cu signal with GND fill.
 """
-import os, sys, subprocess, tempfile
+import os, re, sys, subprocess, tempfile
 import pcbnew
 
 ROOT = os.path.abspath(sys.argv[1])
@@ -28,9 +30,11 @@ board.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_SIGNAL)
 ns = board.GetDesignSettings().m_NetSettings
 CLASSES = {
     # name: (track, clearance, via dia, via drill, net patterns)
-    "Power": (0.40, 0.20, 0.6, 0.3, ["+3V3D", "+3V3A", "+3V3U", "VSYS", "VBAT", "VBUS", "AVDD", "DVDD", "LDO_EN", "+5VA", "-5VA"]),
+    # DVDD (codec's internal 1.8 V core LDO, only feeds its caps) stays in the default class: at 0.4 mm it boxed in
+    # codec pins 29-31.
+    "Power": (0.40, 0.20, 0.6, 0.3, ["+3V3D", "+3V3A", "+3V3U", "VSYS", "VBAT", "VBUS", "AVDD", "LDO_EN", "+5VA", "-5VA"]),
     "DCDC":  (0.40, 0.20, 0.6, 0.3, ["DCC", "DECR", "DCCD", "DECD", "AMP_SW1", "AMP_SW2"]),
-    "Audio": (0.25, 0.20, 0.6, 0.3, ["MIC_*", "PRE_*", "RG_*", "VCM", "CODEC_IN*", "LOL", "LOR", "AMP_C?", "AMP_IN?",
+    "Audio": (0.20, 0.20, 0.6, 0.3, ["MIC_*", "PRE_*", "RG_*", "VCM", "CODEC_IN*", "LOL", "LOR", "AMP_C?", "AMP_IN?",
                                      "AMP_L", "AMP_R", "HS_*", "REF"]),
 }
 for name, (tw, cl, vd, vdr, pats) in CLASSES.items():
@@ -50,12 +54,24 @@ dsn, ses = os.path.join(tmp, "board.dsn"), os.path.join(tmp, "board.ses")
 outer_gnd = [z for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname() == "GND"
              and not z.IsOnLayer(pcbnew.In1_Cu)]
 for z in outer_gnd: board.Remove(z)
-assert pcbnew.ExportSpecctraDSN(board, dsn), "DSN export failed"
-r = subprocess.run([FR, "-de", dsn, "-do", ses, "-mp", PASSES], capture_output=True, text=True)
-log = (r.stdout + r.stderr).splitlines()
-print("\n".join(l for l in log if any(k in l for k in ("pass", "unrouted", "complete", "ERROR", "WARN")))[-3000:])
-assert os.path.exists(ses), "freerouting produced no session file"
-assert pcbnew.ImportSpecctraSES(board, ses), "SES import failed"
+# Freerouting's fallback, when it stalls, re-routes the whole board necked down to 0.15 mm (VSYS included), so
+# it is switched off, and its neck width for nets that won't fit at class width is raised from 0.15 to 0.3 mm
+# (still fits out between 0.5 mm-pitch QFN pins with 0.2 mm clearance). A stall then leaves a few connections open: export what we have and run it again, up to
+# three rounds, so it can rip up and finish the rest at full class width.
+for rnd in range(3):
+    if os.path.exists(ses): os.remove(ses)
+    assert pcbnew.ExportSpecctraDSN(board, dsn), "DSN export failed"
+    r = subprocess.run([FR, "-de", dsn, "-do", ses, "-mp", PASSES,
+                        "--router.autorouter.explore_fallback_strategies=false",
+                        "--router.neck_width_um=300"], capture_output=True, text=True)
+    log = (r.stdout + r.stderr).splitlines()
+    print("\n".join(l for l in log if any(k in l for k in ("unrouted connection", "stage completed", "ERROR")))[-2000:])
+    assert os.path.exists(ses), "freerouting produced no session file"
+    assert pcbnew.ImportSpecctraSES(board, ses), "SES import failed"
+    m = [re.search(r"final score: [\d.]+ \((\d+) unrouted", l) for l in log]
+    left = next((int(x.group(1)) for x in reversed(m) if x), None)
+    print(f"round {rnd + 1}: {left} unrouted")
+    if left == 0: break
 for z in outer_gnd: board.Add(z)
 
 # Freerouting's neck-down can leave stubs under the 0.127 mm board minimum where it squeezes out of a fine-pitch pad
@@ -80,6 +96,63 @@ for f in board.GetFootprints():
         if abs(end.x - c.x) > hx or abs(end.y - c.y) > hy: continue   # pad not alongside the EP
         t = pcbnew.PCB_TRACK(board); t.SetStart(p); t.SetEnd(end); t.SetWidth(pcbnew.FromMM(0.15))   # 0.2 mm off a DCDC pin
         t.SetLayer(pcbnew.F_Cu); t.SetNet(gnd_net); board.Add(t)
+
+# ---------------------------------------------------------------- widen necked-down supply traces
+# When Freerouting stalls it necks every net down to 0.15 mm, power included. Put each Power / DCDC track back
+# to the widest of its class width, 0.3, 0.25 or 0.2 mm that still clears all other-net copper on its layer.
+def seg_seg(a, b):
+    def d(px, py, x1, y1, x2, y2):
+        dx, dy = x2 - x1, y2 - y1; L = dx * dx + dy * dy
+        t = 0 if L == 0 else max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / L))
+        return ((px - x1 - t * dx) ** 2 + (py - y1 - t * dy) ** 2) ** 0.5
+    def cross(p, q, r): return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    p1, p2, p3, p4 = (a[0], a[1]), (a[2], a[3]), (b[0], b[1]), (b[2], b[3])
+    if cross(p1, p2, p3) * cross(p1, p2, p4) < 0 and cross(p3, p4, p1) * cross(p3, p4, p2) < 0: return 0.0
+    return min(d(*p1, *b), d(*p2, *b), d(*p3, *a), d(*p4, *a))
+def seg_box(s, bx):
+    x1, y1, x2, y2 = bx
+    if any(x1 <= px <= x2 and y1 <= py <= y2 for px, py in ((s[0], s[1]), (s[2], s[3]))): return 0.0
+    edges = ((x1, y1, x2, y1), (x2, y1, x2, y2), (x2, y2, x1, y2), (x1, y2, x1, y1))
+    return min(seg_seg(s, e) for e in edges)
+WIDEN = {n: CLASSES[c][0] for c in ("Power", "DCDC") for n in CLASSES[c][4]}
+CL = 0.2 + 0.005
+cu = []   # (net, layer or None for all copper layers, kind, geometry, halfwidth, track)
+for t in board.GetTracks():
+    if t.Type() == pcbnew.PCB_VIA_T:
+        x, y = pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y)
+        cu.append([t.GetNetname(), None, "seg", (x, y, x, y), pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)) / 2, None])
+    else:
+        s, e = t.GetStart(), t.GetEnd()
+        cu.append([t.GetNetname(), t.GetLayer(), "seg", (pcbnew.ToMM(s.x), pcbnew.ToMM(s.y), pcbnew.ToMM(e.x), pcbnew.ToMM(e.y)),
+                   pcbnew.ToMM(t.GetWidth()) / 2, t])
+for f in board.GetFootprints():
+    for pd in f.Pads():
+        bb = pd.GetBoundingBox(); box = (pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
+        for L in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+            if pd.IsOnLayer(L): cu.append([pd.GetNetname(), L, "box", box, 0.0, None])
+widened = 0
+for item in cu:
+    t = item[5]
+    if t is None or item[0] not in WIDEN: continue
+    s, have = item[3], item[4] * 2
+    for w in sorted({WIDEN[item[0]], 0.3, 0.25, 0.2}, reverse=True):
+        if w <= have + 1e-6: break
+        reach = w / 2 + CL
+        ok = True
+        for o in cu:
+            if o[0] == item[0] or (o[1] is not None and o[1] != t.GetLayer()): continue
+            g = o[3]
+            if o[2] == "seg":
+                if max(g[0], g[2]) + o[4] + reach < min(s[0], s[2]) or min(g[0], g[2]) - o[4] - reach > max(s[0], s[2]): continue
+                if max(g[1], g[3]) + o[4] + reach < min(s[1], s[3]) or min(g[1], g[3]) - o[4] - reach > max(s[1], s[3]): continue
+                if seg_seg(s, g) < reach + o[4]: ok = False; break
+            else:
+                if g[2] + reach < min(s[0], s[2]) or g[0] - reach > max(s[0], s[2]): continue
+                if g[3] + reach < min(s[1], s[3]) or g[1] - reach > max(s[1], s[3]): continue
+                if seg_box(s, g) < reach: ok = False; break
+        if ok:
+            t.SetWidth(pcbnew.FromMM(w)); item[4] = w / 2; widened += 1; break
+print("supply track segments widened", widened)
 
 # ---------------------------------------------------------------- GND stitching
 # Freerouting treats GND as one plane, so pour islands on F/In2/B can end up with no via to In1.

@@ -9,11 +9,13 @@ Antenna at the top edge with a full-width keep-out band; mini-XLR, USB-C and pow
 battery JST on the right edge and an 18650 holder (BT1) on the back, running from just below the module
 to the bottom edge; buttons in a row across the front; mic preamp bottom-left next to the jack, headphone
 amp and its +-5 V converter left of the codec, charger bottom-right.
+Decoupling caps, converter inductors, feedback/gain resistors and jack protection are pinned to the IC pin
+they serve (ANCHORS) before the remaining passives are packed into their block's region.
 
 Board coordinates below are local mm from the top-left corner of the outline (y down); ORG shifts them
 onto the KiCad sheet.
 """
-import os, sys, subprocess, xml.etree.ElementTree as ET
+import os, sys, math, subprocess, xml.etree.ElementTree as ET
 import pcbnew
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -98,17 +100,17 @@ FIXED = {
     # nRF DC/DC parts in a column right at the module's DCC/DECR/DCCD/DECD pins
     "C3": (31.6, 6.6, 0), "L1": (31.6, 8.4, 0), "L2": (31.6, 10.1, 0), "C4": (31.6, 11.8, 0),
     "C2": (31.6, 13.5, 0), "C1": (34.6, 12.6, 90),
-    # 32 kHz crystal right under XL1/XL2; DNP load caps either side, clear of BT1's top pin
-    "Y1": (25.75, 14.5, 0), "C5": (21.6, 15.5, 90), "C6": (29.3, 16.0, 90),
+    # 32 kHz crystal right under XL1/XL2 (no external load caps: the nRF5340's internal ones match its 9 pF)
+    "Y1": (25.75, 14.5, 180),    # 180: pad 1 (XL1) under module pin 23, pad 2 (XL2) under pin 24, so the traces don't cross
     "SW2": (6.0, 32.0, 0), "SW3": (15.5, 32.0, 0), "SW4": (25.0, 32.0, 0), "SW5": (34.5, 32.0, 0), "SW6": (44.0, 32.0, 0),
     "U10": (12.0, 42.0, 0),         # OPA1622 headphone amp
     "U11": (10.0, 51.0, 0),         # TPS65135 +-5 V, beside the amp it feeds
-    "U2": (25.0, 42.0, 0),          # codec
+    "U2": (25.0, 45.0, -90),        # codec, turned so I2S faces the module, supplies face the open right side
     "J3": (44.6, 41.0, 90),         # battery JST (alternative to BT1), cable out the right edge
     "TP4": (41.0, 47.6, 0), "TP5": (43.8, 47.6, 0), "TP14": (46.6, 47.6, 0),
-    "U7": (32.2, 47.5, 0), "U9": (32.2, 52.0, 0),
+    "U7": (36.5, 46.0, 0), "U9": (36.5, 50.5, 0),
     "U5": (44.2, 55.6, 90),         # CH340C, turned flat so its passives fit above it
-    "U3": (10.0, 68.0, 0),          # mic preamp, next to the jack
+    "U3": (10.5, 73.0, 0),          # mic preamp, just above the jack's RF filter
     # mini-XLR: collar (footprint x = +2.921) on the bottom edge, so the whole 7.1 mm threaded nose sticks out
     # through the case wall for the panel nut. (The intercom had the nose tip flush with the edge: no room for a nut.)
     # BT1's body covers x 14.6-37.1 on the back: the jack's pins and pegs sit left of it, the USB-C shell legs right of it,
@@ -136,10 +138,6 @@ for pd in bt.Pads():
     RECTS.append((x - sz, y - sz, x + sz, y + sz, "FB"))
 FIXED["BT1"] = (BT_X, BT_TOP, 90)
 
-# keep a clear ring round the codec's 0.5 mm-pitch QFN so the router can fan its pins out
-# (packed passives hard against it left five codec nets unroutable)
-x1, y1, x2, y2 = crt(FP["U2"])
-RECTS.append((x1 - 1.2, y1 - 1.2, x2 + 1.2, y2 + 1.2, "F"))
 
 # mounting holes, M3, 3.5 mm in from each corner
 # bottom pair 17 mm up: the jack body and USB-C fill the bottom corners
@@ -156,8 +154,8 @@ REGION = {                      # free area each block's passives are packed int
     "MCU":   (2.5, 14.3, 47.5, 28.5),
     "AMP":   (1.5, 36.5, 19.5, 58.0),
     "PRE":   (1.5, 58.0, 20.0, 84.0),
-    "CODEC": (19.5, 36.0, 30.0, 60.0),
-    "LDO":   (30.0, 44.5, 39.0, 60.0),
+    "CODEC": (18.5, 36.0, 34.0, 62.0),
+    "LDO":   (34.0, 43.0, 40.5, 58.0),
     "UART":  (39.5, 49.0, 49.0, 51.8),
     "CHG":   (19.5, 62.0, 49.0, 88.5),
 }
@@ -174,7 +172,7 @@ def _refs(spec):
 HINT = {r: blk for blk, spec in {
     "MCU":   "C1-C7 L1-L2 Y1 R1-R4 R11-R14 D1-D2",
     "CODEC": "C8-C16 C30-C33 R10 R15",
-    "AMP":   "C17-C18 R16-R19 R35-R40 L3 C45-C48",
+    "AMP":   "C17-C18 R16-R19 R35-R40 L3 C45-C50",
     "PRE":   "FB1-FB2 D4-D7 C19-C29 R20-R27 JP1",
     "LDO":   "C37-C38 C41-C42 R34 FB3",
     "UART":  "C43-C44 R5-R8",
@@ -235,7 +233,98 @@ def pack(ref, region, side="F", step=0.5):
     f.SetPosition(P(0, 0)); f.SetOrientationDegrees(rot); f.SetPosition(P(px, py))
     RECTS.append((*r, sd)); PLACED.add(ref); return True
 
-loose = [r for r in COMPS if r not in FIXED and not r.startswith("TP")]
+# ---------------------------------------------------------------- parts that belong right at one IC pin
+# Decoupling caps, feedback / gain resistors, converter inductor, jack ESD and RF filter: each goes where its
+# pad(s) on the pin's net land closest to the listed pin(s), clear of everything placed so far. One pin gives a
+# radial part; two or more pins of one side give a part lying across them. Smallest caps first.
+ANCHORS = [
+    # codec U2: 100 nF before the bulk caps, then the input coupling caps and the two pin-side resistors
+    ("C8", "U2", ["6"]), ("C9", "U2", ["26"]), ("C14", "U2", ["29"]), ("C12", "U2", ["24"]), ("C15", "U2", ["18"]),
+    ("C16", "U2", ["14", "15"]), ("C10", "U2", ["26"]), ("C13", "U2", ["29"]), ("C11", "U2", ["24"]),
+    ("C30", "U2", ["13"]), ("C31", "U2", ["16"]), ("C32", "U2", ["20"]), ("C33", "U2", ["21"]),
+    ("R15", "U2", ["5"]), ("R10", "U2", ["31"]),
+    # TPS65135 U11: switch loop, VAUX, outputs, feedback divider at FB / FBG (datasheet: as close as possible)
+    # input cap and OUTN cap carry the switched current, so they get the left-side spots before VAUX
+    ("L3", "U11", ["16", "15", "14", "13"]), ("C45", "U11", ["1"]), ("C48", "U11", ["2", "3"]),
+    ("C46", "U11", ["4"]), ("C47", "U11", ["9", "10"]),
+    ("R38", "U11", ["7", "6"]), ("R37", "U11", ["7"]), ("R39", "U11", ["6"]),
+    # OPA1622 U10: supply decoupling, then the gain resistors on the inverting inputs
+    ("C49", "U10", ["2"]), ("C50", "U10", ["4"]), ("R35", "U10", ["10", "9"]), ("R36", "U10", ["6", "7"]),
+    ("R18", "U10", ["10"]), ("R19", "U10", ["6"]), ("R40", "U10", ["8"]),
+    # mic preamp U3
+    ("C28", "U3", ["8"]), ("R22", "U3", ["1", "2"]), ("R23", "U3", ["7", "6"]), ("C24", "U3", ["1", "2"]),
+    ("C25", "U3", ["7", "6"]), ("R24", "U3", ["2"]), ("R25", "U3", ["2"]), ("C26", "U3", ["6"]),
+    ("R20", "U3", ["3"]), ("R21", "U3", ["5"]), ("C22", "U3", ["3"]), ("C23", "U3", ["5"]), ("C29", "U3", ["8"]),
+    ("JP1", None, ["R25.2", "R24.2"]),   # gain jumper between the 40 dB resistor and the gain node
+    # jack J1: ESD diodes and RF ferrites as close to the pins as the jack body allows
+    ("D6", "J1", ["1"]), ("D7", "J1", ["2"]), ("FB1", "J1", ["1"]), ("FB2", "J1", ["2"]), ("D4", "J1", ["4"]), ("D5", "J1", ["5"]),
+    # charger, LDOs, USB-UART
+    ("C34", "U6", ["13"]), ("C36", "U6", ["2", "3"]), ("C35", "U6", ["10", "11"]), ("R28", "U6", ["16"]), ("R29", "U6", ["12"]),
+    ("C37", "U7", ["1"]), ("C38", "U7", ["5"]), ("C41", "U9", ["1"]), ("C42", "U9", ["5"]),
+    ("C43", "U5", ["16"]), ("C44", "U5", ["4"]),
+]
+def anchor(ref, ic, pins, reach=10.0, step=0.25):
+    f = FP[ref]
+    if ic is None:      # pins given as "REF.PIN" on different parts
+        targets = [(pd.GetNetname(), pad_xy(pd)) for rp in pins for pd in FP[rp.split(".")[0]].Pads()
+                   if pd.GetNumber() == rp.split(".")[1]]
+    else:
+        targets = [(pd.GetNetname(), pad_xy(pd)) for pd in FP[ic].Pads() if pd.GetNumber() in pins]
+    nets = {n for n, _ in targets}
+    th = any(pd.GetAttribute() == pcbnew.PAD_ATTRIB_PTH for pd in f.Pads())
+    side = "FB" if th else "F"
+    mx = sum(q[0] for _, q in targets) / len(targets); my = sum(q[1] for _, q in targets) / len(targets)
+    cands = []
+    for rot in (0, 90, 180, 270):
+        f.SetPosition(P(0, 0)); f.SetOrientationDegrees(rot)
+        r = crt(f)
+        offs = [(pd.GetNetname(), pad_xy(pd)) for pd in f.Pads() if pd.GetNetname() in nets]
+        if not offs: continue
+        n = int(reach / step)
+        for i in range(-n, n + 1):
+            for j in range(-n, n + 1):
+                ox, oy = mx + i * step, my + j * step
+                score = sum(min(math.dist((ox + o[0], oy + o[1]), q) for nn, o in offs if nn == tn) for tn, q in targets)
+                cands.append((score, rot, ox, oy, r))
+    cands.sort(key=lambda c: c[0])
+    for score, rot, ox, oy, r in cands:
+        rect = (r[0] + ox, r[1] + oy, r[2] + ox, r[3] + oy)
+        if rect[0] < 0.5 or rect[2] > W - 0.5 or rect[1] < ANT_BAND + 0.5 or rect[3] > H - 0.5: continue
+        if overlaps(rect, side): continue
+        f.SetPosition(P(0, 0)); f.SetOrientationDegrees(rot); f.SetPosition(P(ox, oy))
+        RECTS.append((*rect, side)); PLACED.add(ref)
+        return score
+    return None
+# Fan-out lane in front of a row of fine-pitch signal pins: anchored caps and resistors go beside it, not in
+# front, so every pin in the row can leave the package (R15 and C8 parked right over the codec's I2S pins
+# left WCLK and DIN one trace-width of room).
+def fanout_lane(ic, pins, depth=3.0, margin=0.35):
+    f = FP[ic]
+    v = f.GetPosition(); cx, cy = pcbnew.ToMM(v.x) - ORG[0], pcbnew.ToMM(v.y) - ORG[1]
+    pts = [pad_xy(p) for p in f.Pads() if p.GetNumber() in pins]
+    x1 = min(p[0] for p in pts) - margin; x2 = max(p[0] for p in pts) + margin
+    y1 = min(p[1] for p in pts) - margin; y2 = max(p[1] for p in pts) + margin
+    mx = sum(p[0] for p in pts) / len(pts) - cx; my = sum(p[1] for p in pts) / len(pts) - cy
+    if abs(mx) > abs(my):
+        x1, x2 = (x1, x2 + depth) if mx > 0 else (x1 - depth, x2)
+    else:
+        y1, y2 = (y1, y2 + depth) if my > 0 else (y1 - depth, y2)
+    RECTS.append((x1, y1, x2, y2, "F"))
+fanout_lane("U2", ["1", "2", "3", "4", "5"])
+fanout_lane("U2", ["30", "31"], depth=1.6)     # LDO_SELECT strap and RESET: DVDD caps on pin 29 boxed them in
+fanout_lane("U10", ["8"], depth=1.6)           # amp EN, between the two gain resistors lying across pins 9-10 and 6-7
+
+for ref, ic, pins in ANCHORS:
+    if ref not in FP: continue
+    sc = anchor(ref, ic, pins)
+    if sc is None: print("anchor failed:", ref)
+    elif sc > 3.0: print(f"anchor far: {ref} {sc:.1f} mm from {ic or ''}.{'/'.join(pins)}")
+
+# keep a clear ring round the codec's 0.5 mm-pitch QFN so the router can fan its other pins out
+x1, y1, x2, y2 = crt(FP["U2"])
+RECTS.append((x1 - 0.8, y1 - 0.8, x2 + 0.8, y2 + 0.8, "F"))
+
+loose = [r for r in COMPS if r not in PLACED and not r.startswith("TP")]
 # parts that sit between two ICs go after the ones that hang off a single IC
 PACK_ORDER = ["MCU", "AMP", "LDO", "UART", "CHG", "CODEC", "PRE"]   # tightest areas first
 order = sorted(loose, key=lambda r: (PACK_ORDER.index(block_for(r)), r[0], int("".join(c for c in r if c.isdigit()))))
