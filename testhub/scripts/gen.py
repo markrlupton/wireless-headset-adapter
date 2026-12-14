@@ -156,7 +156,7 @@ for X, x0, dx in (("A", 180.34, 0), ("B", 180.34, 1)):
 
 add("J3", "Header_1x8", "EXPANSION", FP["HDR1x8"], 33.02, 233.68, {
     "1": "+3V3T", "2": "EXP_SDA", "3": "EXP_SCL", "4": "EXP_RX4", "5": "EXP_TX4", "6": "EXP_D22", "7": "EXP_D41", "8": "GND"},
-    mpn="2.54 mm 1x8 male header", lcsc="C2337", note="I2C (Wire), Serial4, D22, D41 for a codec / INA226 add-on later")
+    mpn="XFCN PZ254V-11-08P (1x8 2.54 mm male header)", lcsc="C492407", note="I2C (Wire), Serial4, D22, D41 for a codec / INA226 add-on later")
 groups.append(("HUB BULK + I2C PULL-UPS", 15.24, 289.56, 6, [
     ("C21", "C", "10uF", "C0805", "VIN", "GND", "0805 X5R", "C15850", "VIN bulk"),
     ("C22", "C", "10uF", "C0805", "+3V3T", "GND", "0805 X5R", "C15850", "Teensy 3V3 out"),

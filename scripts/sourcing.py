@@ -65,6 +65,7 @@ LCSC.update({
     "C57950":   ("TI", "TPS65135RTER", "Texas Instruments", "TPS65135RTER"),
     "C79317":   ("Murata", "DFE201612P-2R2M=P2", "Murata Electronics", "DFE201612P-2R2M=P2"),   # 2.2uH 2016
     "C5339083": ("MPD", "BH-18650-PC", "MPD (Memory Protection Devices)", "BH-18650-PC"),   # 18650 holder, THT
+    "C492407":  ("XFCN", "PZ254V-11-08P", "XFCN", "PZ254V-11-08P"),   # 1x8 2.54 mm male header (test hub J3)
 })
 
 # Parts not bought from LCSC (hand-solder), keyed by MPN in gen.py -> (global manufacturer, global MPN)
@@ -104,4 +105,5 @@ JLC = {
     "C22967": ("Basic", 543223), "C23024": ("Basic", 52032), "C23048": ("Extended", 74),
     "C2876559": ("Extended", 2726), "C57950": ("Extended", 6383), "C79317": ("Extended", 5726),
     "C5339083": ("Extended", 0),
+    "C492407": ("Extended", 275250),   # LCSC stock 2026-12-14 (test hub J3)
 }

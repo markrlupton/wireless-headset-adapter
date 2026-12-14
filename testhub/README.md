@@ -72,7 +72,6 @@ It's for a later codec or INA226 add-on.
 - Decide in firmware which side is the I2S master (either side can drive MCK).
 - The Teensy socket footprint (`lib/testhub.pretty/Teensy41_Socket`) is generated from the PJRC pinout (0.6 in row
   spacing). Check it against a real Teensy before ordering.
-- J3's LCSC number (C2337) is a placeholder that was never checked: confirm it's a 1x8 2.54 mm header, or hand-solder J3.
   MDBT53V (C6300378) and the green LED (C72043) show 0 JLC stock, so on the "all" BOM they need global sourcing or
   hand-soldering, as on the adapter.
 - The Teensy itself and its two 1x24 sockets aren't on any JLC BOM: buy them from PJRC/DigiKey and hand-solder the sockets.
