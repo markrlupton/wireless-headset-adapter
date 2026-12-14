@@ -1,0 +1,17 @@
+Qty,Designator,Value,Description / MPN,Footprint,LCSC,Assembly,Note
+1,A1,Teensy 4.1,PJRC Teensy 4.1 + 2x Samtec SSW-124-01-G-S (1x24 socket),Teensy41_Socket,not at LCSC,hand,"Socketed. Teensy powers the hub from VIN (USB 5 V, VUSB-VIN pad left joined). Ethernet: PJRC MagJack kit on the Teensy's own header"
+4,"C1,C11,C21,C22",10uF,0805 X5R,C_0805_2012Metric,C15850,JLC,Module VDD bulk; Teensy 3V3 out; VIN bulk
+2,"C2,C12",100nF,0603 X7R,C_0603_1608Metric,C14663,JLC,Module VDD/VDDH
+8,"C3,C4,C5,C6,C13,C14,C15,C16",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,JLC,DECD; DECR; LDO in; LDO out
+2,"D1,D3",GREEN,0603 green LED,LED_0603_1608Metric,C72043,hand,Status (P0.31)
+2,"D2,D4",RED,0603 red LED,LED_0603_1608Metric,C2286,JLC,Link (P1.11)
+2,"J1,J2",SWD 10-pin 1.27mm,Samtec FTSH-105-01-L-DV-K,PinHeader_2x05_P1.27mm_Vertical_SMD,C5155080,hand,nRF5340 DK Debug out / J-Link
+1,J3,EXPANSION,2.54 mm 1x8 male header,PinHeader_1x08_P2.54mm_Vertical,C2337,hand,"I2C (Wire), Serial4, D22, D41 for a codec / INA226 add-on later"
+4,"L1,L2,L3,L4",10uH,Murata LQM18DN100M70L,L_0603_1608Metric,C713281,hand,"DC/DC digital, Raytac ref 8.1.2; DC/DC main, Raytac ref 8.1.2"
+16,"R1,R2,R9,R10,R11,R12,R19,R20,R31,R32,R33,R34,R36,R37,R38,R39",1k,0603 1% thick film,R_0603_1608Metric,C21190,JLC,"Drive low / hi-Z only; Latency marker, either direction; Low at reset = MCUboot recovery; Simulated PTT; UART Teensy TX -> radio RX; UART radio TX -> Teensy RX"
+2,"R3,R13",100k,0603 1% thick film,R_0603_1608Metric,C25803,JLC,Radio on by default; Teensy pulls low to power-cycle
+10,"R4,R5,R6,R7,R8,R14,R15,R16,R17,R18",33,0603 1% thick film,R_0603_1608Metric,C23140,JLC,BCLK; LRCK; MCK (either side may drive); Radio -> Teensy audio; Teensy -> radio audio
+2,"R21,R22",4.7k,0603 1% thick film,R_0603_1608Metric,C23162,JLC,I2C pull-up
+2,"U1,U3",MDBT53V-1M,"Raytac MDBT53V-1M (nRF5340, chip antenna)",Raytac_MDBT53V,C6300378,hand,"Radio A. Same pin use as the adapter for I2S/UART/BOOT/PTT, so adapter firmware runs with a board overlay. Antenna at board edge, keep-out on all layers; Radio B. Same pin use as the adapter for I2S/UART/BOOT/PTT, so adapter firmware runs with a board overlay. Antenna at board edge, keep-out on all layers"
+2,"U2,U4",LP5907MFX-3.3/NOPB,LP5907MFX-3.3/NOPB,SOT-23-5,C80670,hand,Radio A supply; Teensy pin pulls EN low to power-cycle the radio; Radio B supply; Teensy pin pulls EN low to power-cycle the radio
+2,"Y1,Y2",32.768kHz,TXC 9H03200033 9pF,Crystal_SMD_3215-2Pin_3.2x1.5mm,C409342,hand,Internal load caps

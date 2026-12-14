@@ -1,0 +1,4 @@
+(fp_lib_table
+  (lib (name "adapter")(type "KiCad")(uri "${KIPRJMOD}/../lib/adapter.pretty")(options "")(descr "Shared with the adapter (MDBT53V)"))
+  (lib (name "testhub")(type "KiCad")(uri "${KIPRJMOD}/lib/testhub.pretty")(options "")(descr "Test hub footprints"))
+)

@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "wha")(type "KiCad")(uri "${KIPRJMOD}/lib/wha.kicad_sym")(options "")(descr "Test hub symbols"))
+)
