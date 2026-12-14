@@ -181,8 +181,11 @@ def_ic("BQ24072", width=20.32, left=[
     ("16", "ISET", pa), ("12", "ILIM", pa), ("14", "TMR", pa)],
     right=[("10", "OUT", pwo), ("11", "OUT", pa), ("2", "BAT", pa), ("3", "BAT", pa), ("1", "TS", pa), None,
            ("7", "~{PGOOD}", po), ("9", "~{CHG}", po), None, ("8", "VSS", pwi), ("17", "EP", pa)])
-def_ic("OPA1622", width=15.24, left=[("1", "+INA", pi), ("10", "-INA", pi), None, ("5", "+INB", pi), ("6", "-INB", pi), None, ("8", "EN", pi)],
-       right=[("2", "V+", pwi), ("9", "OUTA", po), ("7", "OUTB", po), None, ("3", "GND", pwi), ("4", "V-", pwi), ("11", "EP", pa)])
+# -IN above +IN and blank rows under each grounded pin, so the GND symbols hang into empty space, not over a label
+def_ic("OPA1622", width=15.24,
+       left=[("10", "-INA", pi), ("1", "+INA", pi), None, None, ("6", "-INB", pi), ("5", "+INB", pi), None, None, ("8", "EN", pi)],
+       right=[("2", "V+", pwi), ("9", "OUTA", po), None, None, ("7", "OUTB", po), None, ("4", "V-", pwi), ("11", "EP", pa), None,
+              ("3", "GND", pwi)])
 def_ic("TPS65135", width=17.78, left=[("1", "VIN", pwi), ("8", "EN", pi), None, ("4", "VAUX", pa), ("7", "FB", pi), ("6", "FBG", pi), None,
                                       ("5", "GND", pwi), ("11", "PGND", pa), ("12", "PGND", pa), ("17", "EP", pa)],
        right=[("15", "L1", pa), ("16", "L1", pa), ("13", "L2", pa), ("14", "L2", pa), None,
@@ -286,7 +289,7 @@ add("SW1", "SW_SPDT", "POWER", FP["SLIDE"], 187.96, 375.92, {"1": "VSYS", "2": "
     mpn="C&K PCM12SMTR", lcsc="C221841", note="Turns the 3.3V LDOs off; charging still works when off")
 
 # --- headphone amp (OPA1622) and its +-5 V rail (TPS65135)
-add("U10", "OPA1622", "OPA1622IDRCR", FP["DRC"], 566.42, 350.52, {
+add("U10", "OPA1622", "OPA1622IDRCR", FP["DRC"], 396.24, 264.16, {   # in the HEADSET AMP block
     "1": "GND", "10": "AMP_INL", "5": "GND", "6": "AMP_INR", "8": "AMP_EN",
     "2": "+5VA", "9": "AMP_L", "7": "AMP_R", "3": "GND", "4": "-5VA", "11": "-5VA"},
     mpn="OPA1622IDRCR", lcsc="C2876559",
@@ -369,11 +372,20 @@ groups = [
     ("R14", "R", "33", "R0603", "MCU_SDOUT", "DIN", R0603, "C23140", "Near U1"),
     ("R15", "R", "33", "R0603", "DOUT", "MCU_SDIN", R0603, "C23140", "Near U2"),
   ]),
-  ("HEADSET OUT  (OPA1622 U10, DC coupled)", 363.22, 190.5, 8, [
+  ("HEADSET AMP  (U10 OPA1622, G = -2.7, DC coupled)", 363.22, 190.5, 7, [
+    ("C17", "C", "1uF", "C0603", "LOL", "AMP_CL", "0603 X7R 16V", "C15849", "Input coupling, 16 Hz with R18"),
+    ("R18", "R", "10k", "R0603", "AMP_CL", "AMP_INL", R0603, "C25804", "Rin L"),
+    ("R35", "R", "27k", "R0603", "AMP_INL", "AMP_L", R0603, "C22967", "Rf L"),
+    ("C18", "C", "1uF", "C0603", "LOR", "AMP_CR", "0603 X7R 16V", "C15849", "Input coupling, 16 Hz with R19"),
+    ("R19", "R", "10k", "R0603", "AMP_CR", "AMP_INR", R0603, "C25804", "Rin R"),
+    ("R36", "R", "27k", "R0603", "AMP_INR", "AMP_R", R0603, "C22967", "Rf R"),
+    ("R40", "R", "100k", "R0603", "AMP_EN", "GND", R0603, "C25803", "Amp off until firmware drives P0.18 high"),
     ("R16", "R", "2.2", "R0603", "AMP_L", "HS_L", R0603, "C22939", "Output isolation"),
     ("R17", "R", "2.2", "R0603", "AMP_R", "HS_R", R0603, "C22939", "Output isolation"),
     ("D4", "TVS_Bidir", "ESD 5V", "TVS", "HS_L", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
     ("D5", "TVS_Bidir", "ESD 5V", "TVS", "HS_R", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
+    ("C49", "C", "100nF", "C0603", "+5VA", "GND", "0603 X7R", "C14663", "U10 V+ pin 2"),
+    ("C50", "C", "100nF", "C0603", "-5VA", "GND", "0603 X7R", "C14663", "U10 V- pin 4"),
   ]),
   ("MIC PREAMP  (G = 1+2*R22/Rg: 26 dB, JP1 bridged = 40 dB)", 469.9, 190.5, 9, [
     ("FB1", "FB", "600R", "L0603", "MIC_P_J", "MIC_P_F", "Murata BLM18KG601SN1D 600R@100MHz", "C85833", "RF filter"),
@@ -405,21 +417,12 @@ groups = [
     ("C32", "C", "1uF", "C0603", "MIC_P_F", "CODEC_IN3L", "0603 X7R 16V", "C15849", "DNP - fit to test mic straight into codec", True),
     ("C33", "C", "1uF", "C0603", "MIC_N_F", "CODEC_IN3R", "0603 X7R 16V", "C15849", "DNP - fit to test mic straight into codec", True),
   ]),
-  ("HEADPHONE AMP  (G = -R35/R18 = -2.7; +-5 V from TPS65135 U11)", 378.46, 360.68, 9, [
-    ("C17", "C", "1uF", "C0603", "LOL", "AMP_CL", "0603 X7R 16V", "C15849", "Input coupling, 16 Hz with R18"),
-    ("C18", "C", "1uF", "C0603", "LOR", "AMP_CR", "0603 X7R 16V", "C15849", "Input coupling, 16 Hz with R19"),
-    ("R18", "R", "10k", "R0603", "AMP_CL", "AMP_INL", R0603, "C25804", "Rin L"),
-    ("R19", "R", "10k", "R0603", "AMP_CR", "AMP_INR", R0603, "C25804", "Rin R"),
-    ("R35", "R", "27k", "R0603", "AMP_INL", "AMP_L", R0603, "C22967", "Rf L"),
-    ("R36", "R", "27k", "R0603", "AMP_INR", "AMP_R", R0603, "C22967", "Rf R"),
-    ("R40", "R", "100k", "R0603", "AMP_EN", "GND", R0603, "C25803", "Amp off until firmware drives P0.18 high"),
+  ("+-5 V FOR THE AMP  (TPS65135 U11, set by R37-R39)", 378.46, 360.68, 9, [
     ("L3", "L", "2.2uH", "L2016", "AMP_SW1", "AMP_SW2", "Murata DFE201612P-2R2M=P2 2.2uH 2.1A", "C79317", "TPS65135 inductor (datasheet: 2.2uH, Isat >= 1A)"),
     ("C45", "C", "10uF", "C0805", "VSYS", "GND", "0805 X5R 10V", "C15850", "U11 VIN"),
     ("C46", "C", "100nF", "C0603", "VAUX", "GND", "0603 X7R", "C14663", "U11 VAUX (required for stability)"),
     ("C47", "C", "10uF", "C0805", "+5VA", "GND", "0805 X5R 10V", "C15850", "U11 OUTP"),
     ("C48", "C", "10uF", "C0805", "-5VA", "GND", "0805 X5R 10V", "C15850", "U11 OUTN"),
-    ("C49", "C", "100nF", "C0603", "+5VA", "GND", "0603 X7R", "C14663", "U10 V+ pin 2"),
-    ("C50", "C", "100nF", "C0603", "-5VA", "GND", "0603 X7R", "C14663", "U10 V- pin 4"),
     ("R37", "R", "300k", "R0603", "+5VA", "AMP_FB", R0603, "C23024", "VPOS = +4.96 V"),
     ("R38", "R", "100k", "R0603", "AMP_FB", "AMP_FBG", R0603, "C25803", "12 uA divider"),
     ("R39", "R", "402k", "R0603", "AMP_FBG", "-5VA", R0603, "C23048", "VNEG = -4.98 V"),

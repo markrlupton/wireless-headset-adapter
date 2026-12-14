@@ -10,7 +10,7 @@ Writes under fab/:
                                   PTH and NPTH in separate files, J2's slots in alternate drill mode, Gerber X2 map
   <proj>_gerbers.zip              the gerbers/ folder, zipped for upload
   <proj>_CPL_JLC.csv              placement for the parts on <proj>_BOM_JLC.csv (the Basic parts JLC fits)
-  <proj>_assembly_top.pdf         fab layer with pad outlines at 1.8:1 (fits A4), for hand-soldering
+  <proj>_assembly_top.pdf         fab layer: outlines, pads and refs at 1.8:1 (fits A4), for hand-soldering
   <proj>_assembly_bottom.pdf      the same for the back, mirrored (seen from the back)
 
 It stops before writing anything if DRC finds unconnected items or any violation other than silkscreen notes and
@@ -95,7 +95,8 @@ print(f"CPL: {len(jlc)} parts -> {os.path.relpath(cpl, ROOT)}")
 # --- assembly drawings for hand-soldering ---
 for side, layer, extra in (("top", "F.Fab", []), ("bottom", "B.Fab", ["--mirror"])):
     out = f"{FAB}/{PROJ}_assembly_{side}.pdf"
-    run("pcb", "export", "pdf", "--mode-single", "-o", out, "-l", f"{layer},Edge.Cuts", "--sp", "--scale", "1.8",
+    # values left off: long part numbers (OPA1622IDRCR, TLV320AIC3204IRHBR) cover the parts; refs are inside each outline
+    run("pcb", "export", "pdf", "--mode-single", "-o", out, "-l", f"{layer},Edge.Cuts", "--sp", "--ev", "--scale", "1.8",
         "--black-and-white", *extra, PCB)
     print("assembly:", os.path.relpath(out, ROOT))
 

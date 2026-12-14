@@ -36,6 +36,7 @@ subprocess.run([CLI, "sch", "export", "netlist", "--format", "kicadxml", "-o", n
                 os.path.join(ROOT, f"{PROJ}.kicad_sch")], check=True, capture_output=True)
 root = ET.parse(net_xml).getroot()
 COMPS = {c.get("ref"): c.findtext("footprint") for c in root.iter("comp")}
+VALUES = {c.get("ref"): c.findtext("value") for c in root.iter("comp")}
 PINNET = {}
 for n in root.iter("net"):
     for nd in n.iter("node"):
@@ -86,7 +87,7 @@ def place(ref, x, y, rot=0, back=False):
     RECTS.append((*crt(f), "FB" if th else ("B" if back else "F"))); return f
 
 for ref, fpid in sorted(COMPS.items()):
-    f = load(fpid); f.SetReference(ref); f.SetValue(ref)
+    f = load(fpid); f.SetReference(ref); f.SetValue(VALUES.get(ref) or ref)   # the schematic value, e.g. OPA1622IDRCR
     for pad in f.Pads():
         n = PINNET.get((ref, pad.GetNumber()))
         if n: pad.SetNet(net(n))
