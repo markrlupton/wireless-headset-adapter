@@ -140,10 +140,12 @@ def anchor(ref, ic, pins, reach=8.0, step=0.25):
 
 ANCHORS = []
 for X, (u, ldo, c, l, y) in (("A", ("U1", "U2", 0, 0, 1)), ("B", ("U3", "U4", 10, 2, 2))):
+    # DC/DC inductors and their DECR / DECD caps first (they carry the switching current), then the supply caps:
+    # with C2 first it took the spot at pin 33 and pushed the DECD cap ~4.5 mm away (3 vias on DECD)
     ANCHORS += [
-        (f"C{2 + c}", u, ["26", "29"]), (f"L{1 + l}", u, ["35", "37"]), (f"C{3 + c}", u, ["37"]),
-        (f"L{2 + l}", u, ["31", "33"]), (f"C{4 + c}", u, ["33"]), (f"Y{y}", u, ["23", "24"]),
-        (f"C{1 + c}", u, ["26"]),
+        (f"L{1 + l}", u, ["35", "37"]), (f"C{3 + c}", u, ["37"]),
+        (f"L{2 + l}", u, ["31", "33"]), (f"C{4 + c}", u, ["33"]),
+        (f"C{2 + c}", u, ["26", "29"]), (f"Y{y}", u, ["23", "24"]), (f"C{1 + c}", u, ["26"]),
         (f"C{5 + c}", ldo, ["1"]), (f"C{6 + c}", ldo, ["5"]), (f"R{3 + c}", ldo, ["3"]),
     ]
 for ref, ic, pins in ANCHORS:

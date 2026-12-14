@@ -19,3 +19,25 @@ def dedupe(board):
                 gone.add(id(u)); drop.append(u)
     for u in drop: board.Delete(u)
     return len(drop)
+
+
+def drop_stray_vias(board):
+    """Delete signal vias that reach copper on fewer than two layers (Freerouting leftovers; DRC: via_dangling).
+    GND vias are stitching into the pours and are left alone."""
+    layers_at = {}
+    for t in board.GetTracks():
+        if t.Type() == pcbnew.PCB_TRACE_T:
+            for p in (t.GetStart(), t.GetEnd()):
+                layers_at.setdefault((t.GetNetCode(), p.x, p.y), set()).add(t.GetLayer())
+    pads = [pd for f in board.GetFootprints() for pd in f.Pads()]
+    drop = []
+    for v in board.GetTracks():
+        if v.Type() != pcbnew.PCB_VIA_T or v.GetNetname() == "GND": continue
+        pos = v.GetPosition()
+        ls = set(layers_at.get((v.GetNetCode(), pos.x, pos.y), ()))
+        for pd in pads:   # a via inside a pad (centred or not) is connected on that pad's layers
+            if pd.GetNetCode() == v.GetNetCode() and pd.HitTest(pos):
+                ls |= {l for l in (pcbnew.F_Cu, pcbnew.B_Cu) if pd.IsOnLayer(l)}
+        if len(ls) < 2: drop.append(v)
+    for v in drop: board.Delete(v)
+    return len(drop)

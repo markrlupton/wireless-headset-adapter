@@ -43,6 +43,29 @@ for name, (tw, cl, vd, vdr, pats) in CLASSES.items():
 ns.RecomputeEffectiveNetclasses()
 board.SynchronizeNetsAndNetClasses(True)
 
+# ---------------------------------------------------------------- pre-route each radio's DCC switch node
+# A short straight top-layer track from the module's DCC pin to its inductor, locked so Freerouting keeps it.
+# Left to itself Freerouting took radio A's DCC down to In2 and back (2 vias on the switch node). pcb.py puts the
+# inductor's DCC pad straight in front of the pin, so their x (or y) ranges overlap and one straight segment joins them.
+def preroute(netname, w=0.4):
+    pads = [pd for f in board.GetFootprints() for pd in f.Pads() if pd.GetNetname() == netname]
+    if len(pads) != 2: return False
+    a, c = (pd.GetBoundingBox() for pd in pads)
+    lo, hi = max(a.GetLeft(), c.GetLeft()), min(a.GetRight(), c.GetRight())
+    if hi - lo >= mm(0.1):     # stacked vertically: vertical segment
+        x = (lo + hi) // 2
+        p1, p2 = pcbnew.VECTOR2I(x, pads[0].GetPosition().y), pcbnew.VECTOR2I(x, pads[1].GetPosition().y)
+    else:
+        lo, hi = max(a.GetTop(), c.GetTop()), min(a.GetBottom(), c.GetBottom())
+        if hi - lo < mm(0.1): return False
+        y = (lo + hi) // 2
+        p1, p2 = pcbnew.VECTOR2I(pads[0].GetPosition().x, y), pcbnew.VECTOR2I(pads[1].GetPosition().x, y)
+    t = pcbnew.PCB_TRACK(board); t.SetStart(p1); t.SetEnd(p2); t.SetWidth(mm(w)); t.SetLayer(pcbnew.F_Cu)
+    t.SetNet(board.FindNet(netname)); t.SetLocked(True); board.Add(t)
+    return True
+for n in ("A_DCC", "B_DCC"):
+    print("pre-routed", n, preroute(n))
+
 # ---------------------------------------------------------------- DSN -> freerouting -> SES
 tmp = tempfile.mkdtemp(prefix="route-")
 dsn, ses = os.path.join(tmp, "board.dsn"), os.path.join(tmp, "board.ses")
@@ -211,8 +234,9 @@ for f in board.GetFootprints():
 print("GND stitching vias", n)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _dedupe import dedupe
+from _dedupe import dedupe, drop_stray_vias
 print("redundant track segments removed", dedupe(board))
+print("stray signal vias removed", drop_stray_vias(board))
 # drop zero-length stubs Freerouting leaves on some pads (DRC: dangling track)
 for t in list(board.GetTracks()):
     if t.Type() == pcbnew.PCB_TRACE_T and t.GetLength() < pcbnew.FromMM(0.01): board.Delete(t)

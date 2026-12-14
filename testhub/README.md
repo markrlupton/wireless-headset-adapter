@@ -25,7 +25,8 @@ Run order (KP = KiCad's python, `/Applications/KiCad/KiCad.app/Contents/Framewor
     $KP testhub/scripts/silk.py testhub
     python3 testhub/scripts/fab.py testhub
 
-route.py is the adapter's, plus a cleanup step (`_dedupe.py`) that removes the duplicate and zero-length segments
+route.py is the adapter's with three additions. It pre-routes each radio's DCC switch node as one locked top-layer
+track. Afterwards, `_dedupe.py` removes the duplicate and zero-length segments and the stray one-layer vias that
 Freerouting's repeated rounds leave behind. **Once the .kicad_pcb is hand-edited, stop running pcb.py and route.py.**
 silk.py and fab.py are the adapter's with this board's labels and project name. silk.py only touches silk (stop
 running it once the silk is hand-tuned). It leaves 31 references off, mostly the series resistors under the Teensy,
@@ -34,7 +35,12 @@ which can't be seen once the Teensy is fitted; they're all on the assembly PDFs.
 assembly PDFs. Re-run fab.py after any board change, including hand edits.
 
 DRC 2026-12-14: 0 unconnected; no clearance, width or dangling-track errors; board pads match expected_nets.json
-(236/236), and after silk.py no violations of any kind. Freerouting reports 4 GND connections it can't route;
+(236/236). The only DRC item is one starved thermal on a Teensy GND socket pin (A1 pad 34), which the
+In1 GND plane connects anyway; fab.py accepts it.
+
+DC/DC (2026-12-14): pcb.py places each radio's inductors and DECR/DECD caps before its supply caps. Every
+DCC/DECR/DCCD/DECD net is on the top layer with no vias: DCC 1.75 mm, DECR 3.5, DCCD 3.7-4.0, DECD 4.7 (the
+adapter is 2.7 / 5.6 / 2.6 / 6.1). Freerouting reports 4 GND connections it can't route;
 the pours and stitching vias make them, and DRC confirms.
 
 ## Pin map
@@ -68,7 +74,8 @@ It's for a later codec or INA226 add-on.
   series resistors limit back-powering, but don't rely on them.
 
 ## Open items
-- Review in KiCad: the radio DC/DC loop (L/C next to each module).
+- In the JLC order, make sure vias are tented: about 15 vias per radio sit under the module's LGA pads (the adapter
+  has the same).
 - Decide in firmware which side is the I2S master (either side can drive MCK).
 - The Teensy socket footprint (`lib/testhub.pretty/Teensy41_Socket`) is generated from the PJRC pinout (0.6 in row
   spacing). Check it against a real Teensy before ordering.
