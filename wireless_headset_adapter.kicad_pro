@@ -287,6 +287,63 @@
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Audio",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "DCDC",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -294,7 +351,128 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "+3V3D"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+3V3A"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+3V3U"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VSYS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBAT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "AVDD"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "DVDD"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "LDO_EN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5VA"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "-5VA"
+      },
+      {
+        "netclass": "DCDC",
+        "pattern": "DCC"
+      },
+      {
+        "netclass": "DCDC",
+        "pattern": "DECR"
+      },
+      {
+        "netclass": "DCDC",
+        "pattern": "DCCD"
+      },
+      {
+        "netclass": "DCDC",
+        "pattern": "DECD"
+      },
+      {
+        "netclass": "DCDC",
+        "pattern": "AMP_SW1"
+      },
+      {
+        "netclass": "DCDC",
+        "pattern": "AMP_SW2"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "MIC_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "PRE_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "RG_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "VCM"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "CODEC_IN*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "LOL"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "LOR"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "AMP_C?"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "AMP_IN?"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "AMP_L"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "AMP_R"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "HS_*"
+      },
+      {
+        "netclass": "Audio",
+        "pattern": "REF"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
@@ -311,7 +489,13 @@
     "bus_aliases": {},
     "legacy_lib_dir": "",
     "legacy_lib_list": [],
-    "top_level_sheets": []
+    "top_level_sheets": [
+      {
+        "filename": "wireless_headset_adapter.kicad_sch",
+        "name": "wireless_headset_adapter",
+        "uuid": "00000000-0000-0000-0000-000000000000"
+      }
+    ]
   },
   "sheets": [],
   "text_variables": {},

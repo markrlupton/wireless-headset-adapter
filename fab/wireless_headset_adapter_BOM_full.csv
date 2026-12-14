@@ -1,9 +1,9 @@
 Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN (DigiKey/Mouser/Newark),JLC Library,JLC Stock,Assembly,Fit,Note
-6,"C1,C10,C15,C27,C35,C36",10uF,0805 X5R 10V,C_0805_2012Metric,C15850,CL21A106KAYNNNE,Samsung Electro-Mechanics,CL21A106KAYNNNE,Basic,9368336,JLC,fit,Bias filter; LDOIN pin 26; Module VDD bulk; REF pin 18; U6 BAT; U6 OUT
-10,"C2,C7,C8,C9,C12,C14,C16,C28,C43,C44",100nF,0603 X7R,C_0603_1608Metric,C14663,CC0603KRX7R9BB104,YAGEO,CC0603KRX7R9BB104,Basic,37328618,JLC,fit,AVDD pin 24; DVDD pin 29; IOVDD pin 6; LDOIN pin 26; Module VDD/VDDH; SAADC charge reservoir; U3 V+; U5 V3; U5 VCC; Unused IN1_R/IN2_L
-13,"C3,C4,C11,C13,C29,C30,C31,C37,C38,C39,C40,C41,C42",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Samsung Electro-Mechanics,CL10A105KB8NNNC,Basic,15016569,JLC,fit,"AVDD pin 24; DC/DC digital, Raytac ref 8.1.2 (C26); DC/DC main, Raytac ref 8.1.2 (C27); DVDD pin 29; To MICPGA-L (+); To MICPGA-L (-); U3 V+; U7 IN; U7 OUT; U8 IN; U8 OUT; U9 IN; U9 OUT"
+1,BT1,18650 holder,MPD BH-18650-PC,BatteryHolder_MPD_BH-18650-PC,C5339083,BH-18650-PC,MPD (Memory Protection Devices),BH-18650-PC,Extended,0,hand,fit,"On the back of the board, cell under the PCB. Use a protected 18650 (button top). In parallel with J3 / TP4-TP5: fit only one battery"
+9,"C1,C10,C15,C27,C35,C36,C45,C47,C48",10uF,0805 X5R 10V,C_0805_2012Metric,C15850,CL21A106KAYNNNE,Samsung Electro-Mechanics,CL21A106KAYNNNE,Basic,9368336,JLC,fit,"Bias filter; LDOIN pin 26; Module VDD bulk; REF pin 18; U11 OUTN, also U10 V- decoupling; U11 OUTP, also U10 V+ decoupling; U11 VIN; U6 BAT; U6 OUT"
+11,"C2,C7,C8,C9,C12,C14,C16,C28,C43,C44,C46",100nF,0603 X7R,C_0603_1608Metric,C14663,CC0603KRX7R9BB104,YAGEO,CC0603KRX7R9BB104,Basic,37328618,JLC,fit,AVDD pin 24; DVDD pin 29; IOVDD pin 6; LDOIN pin 26; Module VDD/VDDH; SAADC charge reservoir; U11 VAUX (required for stability); U3 V+; U5 V3; U5 VCC; Unused IN1_R/IN2_L
+13,"C3,C4,C11,C13,C17,C18,C29,C30,C31,C37,C38,C41,C42",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Samsung Electro-Mechanics,CL10A105KB8NNNC,Basic,15016569,JLC,fit,"AVDD pin 24; DC/DC digital, Raytac ref 8.1.2 (C26); DC/DC main, Raytac ref 8.1.2 (C27); DVDD pin 29; Input coupling, 16 Hz with R18; Input coupling, 16 Hz with R19; To MICPGA-L (+); To MICPGA-L (-); U3 V+; U7 IN; U7 OUT; U9 IN; U9 OUT"
 2,"C5,C6",DNP,0603 C0G,C_0603_1608Metric,-,,,,,,,DNP,Optional external load cap
-2,"C17,C18",100uF,1206 X5R 6.3V,C_1206_3216Metric,C15008,CL31A107MQHNNNE,Samsung Electro-Mechanics,CL31A107MQHNNNE,Basic,1349608,JLC,fit,fc ~100 Hz into 16 ohm
 4,"C19,C20,C24,C25",100pF,0603 C0G,C_0603_1608Metric,C14858,CL10C101JB8NNNC,Samsung Electro-Mechanics,CL10C101JB8NNNC,Basic,5785673,JLC,fit,RF to GND; Rolloff ~160 kHz
 1,C21,470pF,0603 C0G,C_0603_1608Metric,C27694,CL10C471JB8NNNC,Samsung Electro-Mechanics,CL10C471JB8NNNC,Extended,5255,hand,fit,Differential RF
 2,"C22,C23",4.7uF,0805 X7R 16V (film better),C_0805_2012Metric,C1779,CL21A475KAQNNNE,Samsung Electro-Mechanics,CL21A475KAQNNNE,Basic,2019487,JLC,fit,Input coupling
@@ -14,7 +14,7 @@ Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN 
 1,D2,AMBER,0603 amber/yellow LED,LED_0603_1608Metric,C72038,19-213/Y2C-CQ2R2L/3T(CY),Lite-On,LTST-C191KSKT,Extended,0,hand,fit,Radio link
 1,D3,RED,0603 red LED,LED_0603_1608Metric,C2286,KT-0603R,Lite-On,LTST-C191KRKT,Basic,10114786,JLC,fit,"Charging (hardware, works with MCU off)"
 4,"D4,D5,D6,D7",ESD 5V,"Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523",D_SOD-523,C97640,"PESD5V0S1BB,115",Nexperia,"PESD5V0S1BB,115",Extended,22382,hand,fit,At jack
-2,"FB1,FB2",600R,Murata BLM18KG601SN1D 600R@100MHz,L_0603_1608Metric,C85833,BLM18KG601SN1D,Murata Electronics,BLM18KG601SN1D,Extended,1449327,hand,fit,RF filter
+3,"FB1,FB2,FB3",600R,Murata BLM18KG601SN1D 600R@100MHz,L_0603_1608Metric,C85833,BLM18KG601SN1D,Murata Electronics,BLM18KG601SN1D,Extended,1449327,hand,fit,"RF filter; Splits +3V3A (codec analog, preamp) off +3V3D"
 1,J1,HEADSET (TA5M),Switchcraft TRAPC5MX,Switchcraft_TRAPC5MX,not at LCSC,,Switchcraft,TRAPC5MX,,,hand,fit,"Not at LCSC - hand-solder, buy from DigiKey/Mouser/Newark. Same jack and pinout as intercom_pcb J1-J4 (1 MIC+, 2 MIC-, 3 GND, 4 L, 5 R)"
 1,J2,USB-C,HRO TYPE-C-31-M-12,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,TYPE-C-31-M-12,Korean Hroparts Elec,TYPE-C-31-M-12,Extended,189092,hand,fit,
 1,J3,BATTERY 1S Li-ion,JST S2B-PH-SM4-TB,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,C295747,S2B-PH-SM4-TB(LF)(SN),JST,S2B-PH-SM4-TB(LF)(SN),Extended,0,hand,fit,Use a protected cell. Check pack polarity - JST-PH packs are not standardized
@@ -23,19 +23,23 @@ Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN 
 1,JP1,GAIN_40dB,"solder jumper, open",SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,no part,,,,,,,fit,Bridge for +40 dB
 1,JP2,NO_NTC,"solder jumper, bridged",SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm,no part,,,,,,,fit,Cut if pack NTC wired to TP14
 2,"L1,L2",10uH,Murata LQM18DN100M70L 10uH 300mA 0603,L_0603_1608Metric,C713281,LQM18DN100M70L,Murata Electronics,LQM18DN100M70L,Extended,7589,hand,fit,"DC/DC digital, Raytac ref 8.1.2; DC/DC main, Raytac ref 8.1.2"
+1,L3,2.2uH,Murata DFE201612P-2R2M=P2 2.2uH 2.1A,L_Murata_DFE201610P,C79317,DFE201612P-2R2M=P2,Murata Electronics,DFE201612P-2R2M=P2,Extended,5726,hand,fit,"TPS65135 inductor (datasheet: 2.2uH, Isat >= 1A)"
 2,"R1,R2",4.7k,0603 1% thick film,R_0603_1608Metric,C23162,0603WAF4701T5E,YAGEO,RC0603FR-074K7L,Basic,18560519,JLC,fit,I2C pull-up
 2,"R3,R4",1M,0603 1% thick film,R_0603_1608Metric,C22935,0603WAF1004T5E,YAGEO,RC0603FR-071ML,Basic,5751413,JLC,fit,VBAT/2 to AIN0
 5,"R5,R6,R7,R8,R24",1k,0603 1% thick film,R_0603_1608Metric,C21190,0603WAF1001T5E,YAGEO,RC0603FR-071KL,Basic,34953587,JLC,fit,Limits back-power when USB unplugged; Rg (26 dB)
 1,R9,2.2k,0603 1% thick film,R_0603_1608Metric,C4190,0603WAF2201T5E,YAGEO,RC0603FR-072K2L,Basic,5431220,JLC,fit,
-2,"R10,R34",100k,0603 1% thick film,R_0603_1608Metric,C25803,0603WAF1003T5E,YAGEO,RC0603FR-07100KL,Basic,18242331,JLC,fit,Codec held in reset until FW ready; LDOs off when SW1 open
+4,"R10,R34,R38,R40",100k,0603 1% thick film,R_0603_1608Metric,C25803,0603WAF1003T5E,YAGEO,RC0603FR-07100KL,Basic,18242331,JLC,fit,12 uA divider; Amp off until firmware drives P0.18 high; Codec held in reset until FW ready; LDOs off when SW1 open
 5,"R11,R12,R13,R14,R15",33,0603 1% thick film,R_0603_1608Metric,C23140,0603WAF330JT5E,YAGEO,RC0603FR-0733RL,Basic,3857253,JLC,fit,Near U1; Near U2
 2,"R16,R17",2.2,0603 1% thick film,R_0603_1608Metric,C22939,0603WAF220KT5E,YAGEO,RC0603FR-072R2L,Basic,196037,JLC,fit,Output isolation
-8,"R18,R19,R22,R23,R26,R27,R30,R31",10k,0603 1% thick film,R_0603_1608Metric,C25804,0603WAF1002T5E,YAGEO,RC0603FR-0710KL,Basic,45629851,JLC,fit,Bleeder; EN1=H: 500 mA USB mode; Mid-rail bias; Rf A; Rf B; Stands in for pack NTC
+8,"R18,R19,R22,R23,R26,R27,R30,R31",10k,0603 1% thick film,R_0603_1608Metric,C25804,0603WAF1002T5E,YAGEO,RC0603FR-0710KL,Basic,45629851,JLC,fit,EN1=H: 500 mA USB mode; Mid-rail bias; Rf A; Rf B; Rin L; Rin R; Stands in for pack NTC
 2,"R20,R21",22k,0603 1% thick film,R_0603_1608Metric,C31850,0603WAF2202T5E,YAGEO,RC0603FR-0722KL,Basic,2354118,JLC,fit,Input bias
 1,R25,249,0603 1% thick film,R_0603_1608Metric,C22919,0603WAF2490T5E,YAGEO,RC0603FR-07249RL,Extended,79347,hand,fit,Parallel Rg for 40 dB
 1,R28,1.8k,0603 1% thick film,R_0603_1608Metric,C4177,0603WAF1801T5E,YAGEO,RC0603FR-071K8L,Basic,525491,JLC,fit,Charge current ~500 mA - set to ~0.5C of your cell
 1,R29,1.5k,0603 1% thick film,R_0603_1608Metric,C22843,0603WAF1501T5E,YAGEO,RC0603FR-071K5L,Basic,2850009,JLC,fit,Only used if EN2=H
 2,"R32,R33",5.1k,0603 1% thick film,R_0603_1608Metric,C23186,0603WAF5101T5E,YAGEO,RC0603FR-075K1L,Basic,14016781,JLC,fit,USB-C sink
+2,"R35,R36",27k,0603 1% thick film,R_0603_1608Metric,C22967,0603WAF2702T5E,YAGEO,RC0603FR-0727KL,Basic,543223,JLC,fit,Rf L; Rf R
+1,R37,300k,0603 1% thick film,R_0603_1608Metric,C23024,0603WAF3003T5E,YAGEO,RC0603FR-07300KL,Basic,52032,JLC,fit,VPOS = +4.96 V
+1,R39,402k,0603 1% thick film,R_0603_1608Metric,C23048,0603WAF4023T5E,YAGEO,RC0603FR-07402KL,Extended,74,hand,fit,VNEG = -4.98 V
 1,SW1,POWER,C&K PCM12SMTR,SW_SPDT_PCM12,C221841,PCM12SMTR,C&K,PCM12SMTR,Extended,6355,hand,fit,Turns the 3.3V LDOs off; charging still works when off
 1,SW2,PTT,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,Extended,0,hand,fit,Push-to-talk
 1,SW3,BOOT,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,Extended,0,hand,fit,Hold at reset = MCUboot serial recovery
@@ -47,7 +51,6 @@ Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN 
 1,TP3,+3V3A,,TestPoint_Pad_D1.5mm,no part,,,,,,,fit,
 1,TP4,BAT+,,TestPoint_THTPad_D1.5mm_Drill0.7mm,no part,,,,,,,fit,Battery + wire pad
 1,TP5,BAT-,,TestPoint_THTPad_D1.5mm_Drill0.7mm,no part,,,,,,,fit,Battery - wire pad
-1,TP6,P0.18,,TestPoint_Pad_D1.5mm,no part,,,,,,,fit,Spare GPIO
 1,TP7,P0.02,,TestPoint_Pad_D1.5mm,no part,,,,,,,fit,Spare (NFC pins: set UICR to use as GPIO)
 1,TP8,P0.03,,TestPoint_Pad_D1.5mm,no part,,,,,,,fit,Spare (NFC pins: set UICR to use as GPIO)
 1,TP9,P0.05,,TestPoint_Pad_D1.5mm,no part,,,,,,,fit,Spare analog
@@ -62,5 +65,7 @@ Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN 
 1,U4,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,C7519,USBLC6-2SC6,STMicroelectronics,USBLC6-2SC6,Extended,4505,hand,fit,Flow-through: pins 1-6 and 3-4 are the same line
 1,U5,CH340C,CH340C (internal oscillator),SOIC-16_3.9x9.9mm_P1.27mm,C84681,CH340C,WCH,CH340C,Extended,unknown,hand,fit,Powered only from USB (U9) so it can't load the battery; alt CP2102N needs new layout
 1,U6,BQ24072RGTR,BQ24072RGTR,VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm_ThermalVias,C140288,BQ24072RGTR,Texas Instruments,BQ24072RGTR,Extended,5400,hand,fit,Power path; OUT = VBAT+225mV (min 3.4V). EN1=H/EN2=L -> 500 mA USB limit. TMR open = default safety timer. Alt: BQ24073 (TD->different fn) - check before swapping
-3,"U7,U8,U9",LP5907MFX-3.3/NOPB,LP5907MFX-3.3/NOPB,SOT-23-5,C80670,LP5907MFX-3.3/NOPB,Texas Instruments,LP5907MFX-3.3/NOPB,Extended,40176,hand,fit,"+3V3A: codec LDOIN/HP, preamp. Alt TPS7A2033PDBVR / RT9080-33; +3V3D: nRF5340, codec IOVDD. Alt TPS7A2033PDBVR / RT9080-33; +3V3U: CH340C only (USB-powered)"
+2,"U7,U9",LP5907MFX-3.3/NOPB,LP5907MFX-3.3/NOPB,SOT-23-5,C80670,LP5907MFX-3.3/NOPB,Texas Instruments,LP5907MFX-3.3/NOPB,Extended,40176,hand,fit,"+3V3D: nRF5340, codec IOVDD; +3V3A through FB3. Alt TPS7A2033PDBVR / RT9080-33; +3V3U: CH340C only (USB-powered)"
+1,U10,OPA1622IDRCR,OPA1622IDRCR,Texas_DRC0010J_ThermalVias,C2876559,OPA1622IDRCR,Texas Instruments,OPA1622IDRCR,Extended,2726,hand,fit,"Headset driver, inverting gain -2.7, DC-coupled out. EN referenced to its GND pin; AMP_EN (P0.18) high = on, R40 holds it off at reset. EP to V-"
+1,U11,TPS65135RTER,TPS65135RTER,WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm_ThermalVias,C57950,TPS65135RTER,Texas Instruments,TPS65135RTER,Extended,6383,hand,fit,"Single-inductor +-5 V for the OPA1622, 80 mA per rail. On with SW1 (LDO_EN). VPOS = 1.24*(1+R37/R38), VNEG = -1.24*R39/R38"
 1,Y1,32.768kHz,TXC 9H03200033 32.768kHz 9pF 20ppm,Crystal_SMD_3215-2Pin_3.2x1.5mm,C409342,9H03200033,TXC,9H03200033,Extended,8705,hand,fit,9pF to match nRF5340 internal load caps (max 9pF); was 12.5pF C32346

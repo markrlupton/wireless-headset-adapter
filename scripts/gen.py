@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate the RaceLink wireless headset adapter (Rev 0.1) KiCad schematic, symbol lib, BOMs and pin map.
 
-MDBT53V-1M (nRF5340) + TLV320AIC3204 codec + OPA2365 mic preamp, one 5-pin mini-XLR headset jack,
-USB-C power/charge (BQ24072) with battery pads, CH340C USB-UART for serial console / MCUboot recovery,
+MDBT53V-1M (nRF5340) + TLV320AIC3204 codec + OPA2365 mic preamp + OPA1622 headphone amp (TPS65135 +-5 V),
+one 5-pin mini-XLR headset jack, USB-C power/charge (BQ24072) with an 18650 holder and battery pads, CH340C USB-UART for serial console / MCUboot recovery,
 Tag-Connect TC2030 + 10-pin Cortex SWD for programming.
 Framework adapted from blackpill-audio-hat/scripts/gen.py.
 """
@@ -40,6 +40,9 @@ FP = {
     "MDBT53V": "adapter:Raytac_MDBT53V",
     "RHB": "Package_DFN_QFN:Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm_ThermalVias",
     "RGT": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm_ThermalVias",
+    "RTE": "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm_ThermalVias",
+    "DRC": "Package_SON:Texas_DRC0010J_ThermalVias",
+    "L2016": "Inductor_SMD:L_Murata_DFE201610P",
     "SOIC8": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "SOIC16": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
     "SOT235": "Package_TO_SOT_SMD:SOT-23-5",
@@ -47,6 +50,7 @@ FP = {
     "USBC": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
     "XLR5": "adapter:Switchcraft_TRAPC5MX",
     "JST2": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+    "BH18650": "Battery:BatteryHolder_MPD_BH-18650-PC",
     "TC2030": "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical",
     "SWD10": "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD",
 }
@@ -177,6 +181,12 @@ def_ic("BQ24072", width=20.32, left=[
     ("16", "ISET", pa), ("12", "ILIM", pa), ("14", "TMR", pa)],
     right=[("10", "OUT", pwo), ("11", "OUT", pa), ("2", "BAT", pa), ("3", "BAT", pa), ("1", "TS", pa), None,
            ("7", "~{PGOOD}", po), ("9", "~{CHG}", po), None, ("8", "VSS", pwi), ("17", "EP", pa)])
+def_ic("OPA1622", width=15.24, left=[("1", "+INA", pi), ("10", "-INA", pi), None, ("5", "+INB", pi), ("6", "-INB", pi), None, ("8", "EN", pi)],
+       right=[("2", "V+", pwi), ("9", "OUTA", po), ("7", "OUTB", po), None, ("3", "GND", pwi), ("4", "V-", pwi), ("11", "EP", pa)])
+def_ic("TPS65135", width=17.78, left=[("1", "VIN", pwi), ("8", "EN", pi), None, ("4", "VAUX", pa), ("7", "FB", pi), ("6", "FBG", pi), None,
+                                      ("5", "GND", pwi), ("11", "PGND", pa), ("12", "PGND", pa), ("17", "EP", pa)],
+       right=[("15", "L1", pa), ("16", "L1", pa), ("13", "L2", pa), ("14", "L2", pa), None,
+              ("9", "OUTP", pwo), ("10", "OUTP", pa), ("2", "OUTN", pwo), ("3", "OUTN", pa)])
 def_ic("LP5907-3.3", width=15.24, left=[("1", "IN", pwi), ("3", "EN", pi), ("2", "GND", pwi)],
        right=[("5", "OUT", pwo), None, ("4", "NC", nc)])
 def_ic("CH340C", width=17.78, left=[("16", "VCC", pwi), ("4", "V3", pa), None, ("5", "UD+", bi), ("6", "UD-", bi), None, ("15", "R232", pi), ("1", "GND", pwi)],
@@ -191,6 +201,7 @@ def_ic("USB_C_Power_Data", width=15.24, refp="J", left=[], right=[
     ("A1", "GND", pa), ("A12", "GND", pa), ("B1", "GND", pa), ("B12", "GND", pa), ("S1", "SHIELD", pa)])
 def_ic("MiniXLR5_Male", width=12.7, refp="J", left=[("1", "MIC+", pa), ("2", "MIC-", pa), ("3", "GND", pa), ("4", "SPK_L", pa), ("5", "SPK_R", pa)], right=[])
 def_ic("Battery_JST_PH2", width=10.16, refp="J", left=[("1", "BAT+", pa), ("2", "BAT-", pa)], right=[])
+def_ic("Battery_18650_Holder", width=10.16, refp="BT", left=[("1", "+", pa), ("2", "-", pa)], right=[])
 def_ic("SW_SPDT", width=10.16, refp="SW", left=[("1", "A", pa), ("2", "COM", pa), ("3", "B", pa)], right=[])
 def_ic("TC2030_SWD", width=15.24, refp="J", left=[("1", "VTREF", pa), ("2", "SWDIO", pa), ("3", "~{RESET}", pa),
                                                    ("4", "SWCLK", pa), ("5", "GND", pa), ("6", "SWO", pa)], right=[])
@@ -211,7 +222,7 @@ add("U1", "MDBT53V-1M", "MDBT53V-1M", FP["MDBT53V"], 76.2, 116.84, {
     "2": "SWDIO", "3": "SWCLK", "4": "nRESET", "1": "GND", "18": "GND", "27": "GND", "39": "GND",
     "23": "XL1", "24": "XL2", "22": "TP_NFC1", "21": "TP_NFC2", "30": "VBAT_SENSE", "28": "TP_AIN1",
     "17": "MCU_SDIN", "15": "MCU_SDOUT", "13": "MCU_LRCK", "11": "MCU_SCK", "9": "MCU_MCK", "16": "CODEC_nRST",
-    "14": "BTN_PTT", "12": "BTN_BOOT", "10": "BTN_VOLUP", "8": "BTN_VOLDN", "6": "TP_P018",
+    "14": "BTN_PTT", "12": "BTN_BOOT", "10": "BTN_VOLUP", "8": "BTN_VOLDN", "6": "AMP_EN",
     "7": "UART_TX", "5": "UART_RX", "38": "LED_STAT", "20": "I2C_SDA", "19": "I2C_SCL",
     "36": "LED_LINK", "34": "CHG_n", "32": "PGOOD_n"},
     mpn="Raytac MDBT53V-1M (nRF5340, chip antenna)", lcsc="C6300378",
@@ -224,7 +235,7 @@ add("U2", "TLV320AIC3204", "TLV320AIC3204IRHBR", FP["RHB"], 327.66, 116.84, {
     "9": "I2C_SCL", "10": "I2C_SDA", "31": "CODEC_nRST",
     "30": "+3V3D", "11": None, "32": None, "12": "GND", "8": "GND",
     "13": "CODEC_IN1L", "14": "UNUSED_IN", "15": "UNUSED_IN", "16": "CODEC_IN2R", "20": "CODEC_IN3L", "21": "CODEC_IN3R",
-    "19": None, "18": "REF", "22": None, "23": None, "25": "HPL", "27": "HPR",
+    "19": None, "18": "REF", "22": "LOL", "23": "LOR", "25": None, "27": None,
     "7": "GND", "17": "GND", "28": "GND", "33": "GND"},
     mpn="TLV320AIC3204IRHBR", lcsc="C24109", note="NRND at TI; TLV320AIC3254IRHBR is a pin-compatible drop-in")
 
@@ -262,17 +273,29 @@ add("U6", "BQ24072", "BQ24072RGTR", FP["RGT"], 241.3, 299.72, {
     mpn="BQ24072RGTR", lcsc="C140288", note="Power path; OUT = VBAT+225mV (min 3.4V). EN1=H/EN2=L -> 500 mA USB limit. TMR open = default safety timer. Alt: BQ24073 (TD->different fn) - check before swapping")
 add("U7", "LP5907-3.3", "LP5907MFX-3.3/NOPB", FP["SOT235"], 368.3, 299.72, {
     "1": "VSYS", "3": "LDO_EN", "2": "GND", "5": "+3V3D", "4": None},
-    mpn="LP5907MFX-3.3/NOPB", lcsc="C80670", note="+3V3D: nRF5340, codec IOVDD. Alt TPS7A2033PDBVR / RT9080-33")
-add("U8", "LP5907-3.3", "LP5907MFX-3.3/NOPB", FP["SOT235"], 429.26, 299.72, {
-    "1": "VSYS", "3": "LDO_EN", "2": "GND", "5": "+3V3A", "4": None},
-    mpn="LP5907MFX-3.3/NOPB", lcsc="C80670", note="+3V3A: codec LDOIN/HP, preamp. Alt TPS7A2033PDBVR / RT9080-33")
+    mpn="LP5907MFX-3.3/NOPB", lcsc="C80670", note="+3V3D: nRF5340, codec IOVDD; +3V3A through FB3. Alt TPS7A2033PDBVR / RT9080-33")
 add("U9", "LP5907-3.3", "LP5907MFX-3.3/NOPB", FP["SOT235"], 490.22, 299.72, {
     "1": "VBUS", "3": "VBUS", "2": "GND", "5": "+3V3U", "4": None},
     mpn="LP5907MFX-3.3/NOPB", lcsc="C80670", note="+3V3U: CH340C only (USB-powered)")
 add("J3", "Battery_JST_PH2", "BATTERY 1S Li-ion", FP["JST2"], 563.88, 299.72, {"1": "VBAT", "2": "GND"},
     mpn="JST S2B-PH-SM4-TB", lcsc="C295747", note="Use a protected cell. Check pack polarity - JST-PH packs are not standardized")
+add("BT1", "Battery_18650_Holder", "18650 holder", FP["BH18650"], 530.86, 299.72, {"1": "VBAT", "2": "GND"},
+    mpn="MPD BH-18650-PC", lcsc="C5339083",
+    note="On the back of the board, cell under the PCB. Use a protected 18650 (button top). In parallel with J3 / TP4-TP5: fit only one battery")
 add("SW1", "SW_SPDT", "POWER", FP["SLIDE"], 187.96, 375.92, {"1": "VSYS", "2": "LDO_EN", "3": None},
     mpn="C&K PCM12SMTR", lcsc="C221841", note="Turns the 3.3V LDOs off; charging still works when off")
+
+# --- headphone amp (OPA1622) and its +-5 V rail (TPS65135)
+add("U10", "OPA1622", "OPA1622IDRCR", FP["DRC"], 566.42, 350.52, {
+    "1": "GND", "10": "AMP_INL", "5": "GND", "6": "AMP_INR", "8": "AMP_EN",
+    "2": "+5VA", "9": "AMP_L", "7": "AMP_R", "3": "GND", "4": "-5VA", "11": "-5VA"},
+    mpn="OPA1622IDRCR", lcsc="C2876559",
+    note="Headset driver, inverting gain -2.7, DC-coupled out. EN referenced to its GND pin; AMP_EN (P0.18) high = on, R40 holds it off at reset. EP to V-")
+add("U11", "TPS65135", "TPS65135RTER", FP["RTE"], 513.08, 350.52, {
+    "1": "VSYS", "8": "LDO_EN", "4": "VAUX", "7": "AMP_FB", "6": "AMP_FBG", "5": "GND", "11": "GND", "12": "GND", "17": "GND",
+    "15": "AMP_SW1", "16": "AMP_SW1", "13": "AMP_SW2", "14": "AMP_SW2", "9": "+5VA", "10": "+5VA", "2": "-5VA", "3": "-5VA"},
+    mpn="TPS65135RTER", lcsc="C57950",
+    note="Single-inductor +-5 V for the OPA1622, 80 mA per rail. On with SW1 (LDO_EN). VPOS = 1.24*(1+R37/R38), VNEG = -1.24*R39/R38")
 
 # --- debug connectors
 add("J4", "TC2030_SWD", "SWD Tag-Connect", FP["TC2030"], 198.12, 190.5, {
@@ -323,7 +346,6 @@ groups = [
     ("TP4", "TestPoint", "BAT+", "TPTH", "VBAT", None, "", "", "Battery + wire pad"),
     ("TP5", "TestPoint", "BAT-", "TPTH", "GND", None, "", "", "Battery - wire pad"),
     ("TP14", "TestPoint", "NTC", "TPTH", "TS", None, "", "", "Pack thermistor (cut JP2)"),
-    ("TP6", "TestPoint", "P0.18", "TP", "TP_P018", None, "", "", "Spare GPIO"),
     ("TP7", "TestPoint", "P0.02", "TP", "TP_NFC1", None, "", "", "Spare (NFC pins: set UICR to use as GPIO)"),
     ("TP8", "TestPoint", "P0.03", "TP", "TP_NFC2", None, "", "", "Spare (NFC pins: set UICR to use as GPIO)"),
     ("TP9", "TestPoint", "P0.05", "TP", "TP_AIN1", None, "", "", "Spare analog"),
@@ -349,13 +371,9 @@ groups = [
     ("R14", "R", "33", "R0603", "MCU_SDOUT", "DIN", R0603, "C23140", "Near U1"),
     ("R15", "R", "33", "R0603", "DOUT", "MCU_SDIN", R0603, "C23140", "Near U2"),
   ]),
-  ("HEADSET OUT  (AC coupled HP drivers)", 363.22, 190.5, 8, [
-    ("C17", "C", "100uF", "C1206", "HPL", "HPL_C", "1206 X5R 6.3V", "C15008", "fc ~100 Hz into 16 ohm"),
-    ("C18", "C", "100uF", "C1206", "HPR", "HPR_C", "1206 X5R 6.3V", "C15008", "fc ~100 Hz into 16 ohm"),
-    ("R16", "R", "2.2", "R0603", "HPL_C", "HS_L", R0603, "C22939", "Output isolation"),
-    ("R17", "R", "2.2", "R0603", "HPR_C", "HS_R", R0603, "C22939", "Output isolation"),
-    ("R18", "R", "10k", "R0603", "HS_L", "GND", R0603, "C25804", "Bleeder"),
-    ("R19", "R", "10k", "R0603", "HS_R", "GND", R0603, "C25804", "Bleeder"),
+  ("HEADSET OUT  (OPA1622 U10, DC coupled)", 363.22, 190.5, 8, [
+    ("R16", "R", "2.2", "R0603", "AMP_L", "HS_L", R0603, "C22939", "Output isolation"),
+    ("R17", "R", "2.2", "R0603", "AMP_R", "HS_R", R0603, "C22939", "Output isolation"),
     ("D4", "TVS_Bidir", "ESD 5V", "TVS", "HS_L", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
     ("D5", "TVS_Bidir", "ESD 5V", "TVS", "HS_R", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
   ]),
@@ -389,6 +407,23 @@ groups = [
     ("C32", "C", "1uF", "C0603", "MIC_P_F", "CODEC_IN3L", "0603 X7R 16V", "C15849", "DNP - fit to test mic straight into codec", True),
     ("C33", "C", "1uF", "C0603", "MIC_N_F", "CODEC_IN3R", "0603 X7R 16V", "C15849", "DNP - fit to test mic straight into codec", True),
   ]),
+  ("HEADPHONE AMP  (G = -R35/R18 = -2.7; +-5 V from TPS65135 U11)", 378.46, 360.68, 9, [
+    ("C17", "C", "1uF", "C0603", "LOL", "AMP_CL", "0603 X7R 16V", "C15849", "Input coupling, 16 Hz with R18"),
+    ("C18", "C", "1uF", "C0603", "LOR", "AMP_CR", "0603 X7R 16V", "C15849", "Input coupling, 16 Hz with R19"),
+    ("R18", "R", "10k", "R0603", "AMP_CL", "AMP_INL", R0603, "C25804", "Rin L"),
+    ("R19", "R", "10k", "R0603", "AMP_CR", "AMP_INR", R0603, "C25804", "Rin R"),
+    ("R35", "R", "27k", "R0603", "AMP_INL", "AMP_L", R0603, "C22967", "Rf L"),
+    ("R36", "R", "27k", "R0603", "AMP_INR", "AMP_R", R0603, "C22967", "Rf R"),
+    ("R40", "R", "100k", "R0603", "AMP_EN", "GND", R0603, "C25803", "Amp off until firmware drives P0.18 high"),
+    ("L3", "L", "2.2uH", "L2016", "AMP_SW1", "AMP_SW2", "Murata DFE201612P-2R2M=P2 2.2uH 2.1A", "C79317", "TPS65135 inductor (datasheet: 2.2uH, Isat >= 1A)"),
+    ("C45", "C", "10uF", "C0805", "VSYS", "GND", "0805 X5R 10V", "C15850", "U11 VIN"),
+    ("C46", "C", "100nF", "C0603", "VAUX", "GND", "0603 X7R", "C14663", "U11 VAUX (required for stability)"),
+    ("C47", "C", "10uF", "C0805", "+5VA", "GND", "0805 X5R 10V", "C15850", "U11 OUTP, also U10 V+ decoupling"),
+    ("C48", "C", "10uF", "C0805", "-5VA", "GND", "0805 X5R 10V", "C15850", "U11 OUTN, also U10 V- decoupling"),
+    ("R37", "R", "300k", "R0603", "+5VA", "AMP_FB", R0603, "C23024", "VPOS = +4.96 V"),
+    ("R38", "R", "100k", "R0603", "AMP_FB", "AMP_FBG", R0603, "C25803", "12 uA divider"),
+    ("R39", "R", "402k", "R0603", "AMP_FBG", "-5VA", R0603, "C23048", "VNEG = -4.98 V"),
+  ]),
   ("POWER  (USB-C -> BQ24072 -> VSYS -> LP5907 3.3V; ICHG = 890/RISET)", 228.6, 350.52, 11, [
     ("R32", "R", "5.1k", "R0603", "CC1", "GND", R0603, "C23186", "USB-C sink"),
     ("R33", "R", "5.1k", "R0603", "CC2", "GND", R0603, "C23186", "USB-C sink"),
@@ -403,8 +438,7 @@ groups = [
     ("R34", "R", "100k", "R0603", "LDO_EN", "GND", R0603, "C25803", "LDOs off when SW1 open"),
     ("C37", "C", "1uF", "C0603", "VSYS", "GND", "0603 X7R 16V", "C15849", "U7 IN"),
     ("C38", "C", "1uF", "C0603", "+3V3D", "GND", "0603 X7R 16V", "C15849", "U7 OUT"),
-    ("C39", "C", "1uF", "C0603", "VSYS", "GND", "0603 X7R 16V", "C15849", "U8 IN"),
-    ("C40", "C", "1uF", "C0603", "+3V3A", "GND", "0603 X7R 16V", "C15849", "U8 OUT"),
+    ("FB3", "FB", "600R", "L0603", "+3V3D", "+3V3A", "Murata BLM18KG601SN1D 600R@100MHz", "C85833", "Splits +3V3A (codec analog, preamp) off +3V3D"),
     ("C41", "C", "1uF", "C0603", "VBUS", "GND", "0603 X7R 16V", "C15849", "U9 IN"),
     ("C42", "C", "1uF", "C0603", "+3V3U", "GND", "0603 X7R 16V", "C15849", "U9 OUT"),
     ("C43", "C", "100nF", "C0603", "+3V3U", "GND", "0603 X7R", "C14663", "U5 VCC"),
@@ -500,7 +534,7 @@ for p in PARTS:
             else: power(net, bx, run[-1][1])
 
 # PWR_FLAGs on nets fed only through connectors
-for i, net in enumerate(["VBUS", "VBAT", "GND"]):
+for i, net in enumerate(["VBUS", "VBAT", "GND", "+3V3A"]):
     x, y = 25.4 + i * 10.16, 22.86
     flag(x, y)
     if net == "GND": wire(x, y, x, y + 2.54); power(net, x, y + 2.54)
@@ -511,7 +545,7 @@ texts += [
     ("MCU  U1  Raytac MDBT53V-1M (nRF5340). VDD = VDDH = +3V3D (normal-voltage mode).", 25.4, 165.1, 1.6),
     ("DC/DC parts L1/L2 fitted (ref 8.1.2); DCCH open. I2S: P0.12 MCK, P0.11 SCK, P0.10 LRCK, P0.09 SDOUT, P0.08 SDIN.", 25.4, 169.42, 1.6),
     ("I2C: P1.02 SDA, P1.03 SCL (codec addr 0x18). UART: P0.25 TX, P0.26 RX.", 25.4, 173.74, 1.6),
-    ("CODEC  U2  TLV320AIC3204: IOVDD = +3V3D, LDOIN = +3V3A, internal AVDD/DVDD LDOs.", 297.18, 160.02, 1.6),
+    ("CODEC  U2  TLV320AIC3204: IOVDD = +3V3D, LDOIN = +3V3A, internal AVDD/DVDD LDOs. LOL/LOR -> OPA1622 U10; HPL/HPR unused.", 297.18, 160.02, 1.6),
     ("Mic on MICPGA-L: IN1_L(+) / IN2_R(-). IN3_L/IN3_R = direct-mic option (C32/C33).", 297.18, 164.34, 1.6),
     ("Sidetone: AIC3204 analog bypass (~0 ms) or MCU path (~3-4 ms).", 297.18, 168.66, 1.6),
     ("PREAMP U3 + HEADSET J1 (TRAPC5MX): 1 MIC+ 2 MIC- 3 GND 4 L 5 R (same as intercom)", 444.5, 63.5, 1.6),

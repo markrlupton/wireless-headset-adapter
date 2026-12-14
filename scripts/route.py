@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Autoroute the placed board with Freerouting.
+
+  KP=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
+  $KP scripts/route.py . /path/to/freerouting-cli [passes]
+
+Freerouting is not in the repo: get the CLI build from github.com/freerouting/freerouting/releases (v2.6.0 used).
+Steps: set net classes and layer roles -> export Specctra DSN -> freerouting -> import SES -> refill zones -> save.
+Run it only on a board straight out of scripts/pcb.py: it routes whatever is unrouted, and pcb.py throws routing away.
+
+Layers: F.Cu signal, In1.Cu solid GND plane (marked as a power layer, so nothing is routed on it),
+In2.Cu signal with GND fill, B.Cu signal with GND fill.
+"""
+import os, sys, subprocess, tempfile
+import pcbnew
+
+ROOT = os.path.abspath(sys.argv[1])
+FR = sys.argv[2]
+PASSES = sys.argv[3] if len(sys.argv) > 3 else "100"
+PCB = os.path.join(ROOT, "wireless_headset_adapter.kicad_pcb")
+def mm(v): return pcbnew.FromMM(v)
+
+board = pcbnew.LoadBoard(PCB)
+board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
+board.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_SIGNAL)
+
+# ---------------------------------------------------------------- net classes
+ns = board.GetDesignSettings().m_NetSettings
+CLASSES = {
+    # name: (track, clearance, via dia, via drill, net patterns)
+    "Power": (0.40, 0.20, 0.6, 0.3, ["+3V3D", "+3V3A", "+3V3U", "VSYS", "VBAT", "VBUS", "AVDD", "DVDD", "LDO_EN", "+5VA", "-5VA"]),
+    "DCDC":  (0.40, 0.20, 0.6, 0.3, ["DCC", "DECR", "DCCD", "DECD", "AMP_SW1", "AMP_SW2"]),
+    "Audio": (0.25, 0.20, 0.6, 0.3, ["MIC_*", "PRE_*", "RG_*", "VCM", "CODEC_IN*", "LOL", "LOR", "AMP_C?", "AMP_IN?",
+                                     "AMP_L", "AMP_R", "HS_*", "REF"]),
+}
+for name, (tw, cl, vd, vdr, pats) in CLASSES.items():
+    nc = pcbnew.NETCLASS(name)
+    nc.SetTrackWidth(mm(tw)); nc.SetClearance(mm(cl)); nc.SetViaDiameter(mm(vd)); nc.SetViaDrill(mm(vdr))
+    ns.SetNetclass(name, nc)
+    for p in pats: ns.SetNetclassPatternAssignment(p, name)
+ns.RecomputeEffectiveNetclasses()
+board.SynchronizeNetsAndNetClasses(True)
+
+# ---------------------------------------------------------------- DSN -> freerouting -> SES
+tmp = tempfile.mkdtemp(prefix="route-")
+dsn, ses = os.path.join(tmp, "board.dsn"), os.path.join(tmp, "board.ses")
+# Hide the GND pours on F.Cu / In2.Cu / B.Cu from the router: otherwise it counts every GND pad as connected
+# through them, and pads that the fill later can't reach (e.g. OPA1622 pin 3, boxed in between its V+ and V-
+# pins) are left as islands. With only the In1 plane exported, every GND pad gets its own via to In1.
+outer_gnd = [z for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname() == "GND"
+             and not z.IsOnLayer(pcbnew.In1_Cu)]
+for z in outer_gnd: board.Remove(z)
+assert pcbnew.ExportSpecctraDSN(board, dsn), "DSN export failed"
+r = subprocess.run([FR, "-de", dsn, "-do", ses, "-mp", PASSES], capture_output=True, text=True)
+log = (r.stdout + r.stderr).splitlines()
+print("\n".join(l for l in log if any(k in l for k in ("pass", "unrouted", "complete", "ERROR", "WARN")))[-3000:])
+assert os.path.exists(ses), "freerouting produced no session file"
+assert pcbnew.ImportSpecctraSES(board, ses), "SES import failed"
+for z in outer_gnd: board.Add(z)
+
+# Freerouting's neck-down can leave stubs under the 0.127 mm board minimum where it squeezes out of a fine-pitch pad
+MINW = pcbnew.FromMM(0.127)
+for t in board.GetTracks():
+    if t.Type() == pcbnew.PCB_TRACE_T and t.GetWidth() < MINW: t.SetWidth(MINW)
+
+# QFN GND pins: short tie straight into the package's own GND exposed pad
+gnd_net = board.FindNet("GND")
+for f in board.GetFootprints():
+    eps = [pd for pd in f.Pads() if pd.GetNetname() == "GND" and pd.GetSize().x > pcbnew.FromMM(1.2)
+           and pd.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+    if not eps: continue
+    ep = eps[0]; c = ep.GetPosition(); hx, hy = ep.GetSize().x // 2, ep.GetSize().y // 2
+    for pd in f.Pads():
+        if pd.GetNetname() != "GND" or pd.GetNumber() == ep.GetNumber() or pd.GetSize().x > pcbnew.FromMM(1.0): continue
+        p = pd.GetPosition(); dx, dy = p.x - c.x, p.y - c.y
+        if abs(dx) > abs(dy):   # pad on the left or right side: go straight in to the EP edge
+            end = pcbnew.VECTOR2I(c.x + (hx - pcbnew.FromMM(0.1)) * (1 if dx > 0 else -1), p.y)
+        else:
+            end = pcbnew.VECTOR2I(p.x, c.y + (hy - pcbnew.FromMM(0.1)) * (1 if dy > 0 else -1))
+        if abs(end.x - c.x) > hx or abs(end.y - c.y) > hy: continue   # pad not alongside the EP
+        t = pcbnew.PCB_TRACK(board); t.SetStart(p); t.SetEnd(end); t.SetWidth(pcbnew.FromMM(0.15))   # 0.2 mm off a DCDC pin
+        t.SetLayer(pcbnew.F_Cu); t.SetNet(gnd_net); board.Add(t)
+
+# ---------------------------------------------------------------- GND stitching
+# Freerouting treats GND as one plane, so pour islands on F/In2/B can end up with no via to In1.
+# Drop GND vias on a grid wherever there is room on every layer (outside the antenna keep-out),
+# plus one beside any GND pad that still has a free spot within 1.5 mm.
+ORG, W, H, BAND = (100.0, 100.0), 50.0, 98.0, 4.3
+VIA_R, CLR = 0.3, 0.25
+gnd = board.FindNet("GND")
+def to_mm(v): return (pcbnew.ToMM(v.x), pcbnew.ToMM(v.y))
+OBST = []   # ("seg", x1, y1, x2, y2, halfwidth) / ("box", x1, y1, x2, y2)
+for t in board.GetTracks():
+    if t.Type() == pcbnew.PCB_VIA_T:
+        x, y = to_mm(t.GetPosition()); r = pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)) / 2
+        OBST.append(("box", x - r, y - r, x + r, y + r))
+    else:
+        (x1, y1), (x2, y2) = to_mm(t.GetStart()), to_mm(t.GetEnd())
+        OBST.append(("seg", x1, y1, x2, y2, pcbnew.ToMM(t.GetWidth()) / 2))
+for f in board.GetFootprints():
+    for pd in f.Pads():
+        bb = pd.GetBoundingBox()
+        OBST.append(("box", pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom())))
+# nothing under the radio module (Raytac top-layer no-ground area, and its own pads underneath)
+u1 = board.FindFootprintByReference("U1").GetCourtyard(pcbnew.F_CrtYd).BBox()
+OBST.append(("box", pcbnew.ToMM(u1.GetLeft()), pcbnew.ToMM(u1.GetTop()), pcbnew.ToMM(u1.GetRight()), pcbnew.ToMM(u1.GetBottom())))
+def seg_d(px, py, x1, y1, x2, y2):
+    dx, dy = x2 - x1, y2 - y1; L = dx * dx + dy * dy
+    t = 0 if L == 0 else max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / L))
+    return ((px - x1 - t * dx) ** 2 + (py - y1 - t * dy) ** 2) ** 0.5
+def free(x, y):
+    if not (ORG[0] + 1.0 < x < ORG[0] + W - 1.0 and ORG[1] + BAND + 0.8 < y < ORG[1] + H - 1.0): return False
+    need = VIA_R + CLR
+    for o in OBST:
+        if o[0] == "seg":
+            if seg_d(x, y, *o[1:5]) < need + o[5]: return False
+        elif o[1] - need < x < o[3] + need and o[2] - need < y < o[4] + need: return False
+    return True
+def add_via(x, y):
+    v = pcbnew.PCB_VIA(board); v.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
+    v.SetWidth(mm(2 * VIA_R)); v.SetDrill(mm(0.3)); v.SetNet(gnd); board.Add(v)
+    OBST.append(("box", x - VIA_R, y - VIA_R, x + VIA_R, y + VIA_R))
+n = 0
+gy = ORG[1] + BAND + 1.0
+while gy < ORG[1] + H:
+    gx = ORG[0] + 1.5
+    while gx < ORG[0] + W:
+        if free(gx, gy): add_via(gx, gy); n += 1
+        gx += 2.5
+    gy += 2.5
+for f in board.GetFootprints():
+    for pd in f.Pads():
+        if pd.GetNetname() != "GND" or pd.GetAttribute() == pcbnew.PAD_ATTRIB_PTH: continue
+        px, py = to_mm(pd.GetPosition())
+        for r in (0.9, 1.2, 1.5):
+            spot = next(((px + dx * r, py + dy * r) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))
+                         if free(px + dx * r, py + dy * r)), None)
+            if spot: add_via(*spot); n += 1; break
+print("GND stitching vias", n)
+
+pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+board.Save(PCB)
+print("routed and saved", PCB, "tracks", len(board.GetTracks()))

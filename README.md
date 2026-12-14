@@ -1,10 +1,10 @@
-# Wireless Headset Adapter — Rev 0.1 (schematic start)
+# Wireless Headset Adapter — Rev 0.1
 
 Battery-powered box that a single analog racing headset (TA5F plug, PCI / Rugged compatible) plugs into, with a 2.4 GHz link to the intercom.
-Schematic only so far: no board outline or layout yet.
+Schematic done; board placed and autorouted (`scripts/pcb.py`, `scripts/route.py`): 50 × 98 mm (1.97 × 3.86 in), 4 layers, with an 18650 holder on the back.
 
-**Core:** Raytac MDBT53V-1M (nRF5340, pre-certified, chip antenna), TLV320AIC3204 codec, OPA2365 mic preamp.
-**Power:** USB-C 5 V → BQ24072 power-path charger → VSYS → two LP5907 3.3 V LDOs (digital / analog).
+**Core:** Raytac MDBT53V-1M (nRF5340, pre-certified, chip antenna), TLV320AIC3204 codec, OPA2365 mic preamp, OPA1622 headphone amp on a ±5 V TPS65135 rail.
+**Power:** USB-C 5 V → BQ24072 power-path charger → VSYS → one LP5907 3.3 V LDO (+3V3D, with +3V3A split off through ferrite FB3) and the TPS65135 ±5 V converter. One 18650 cell.
 **Programming:** Tag-Connect TC2030-NL or 10-pin Cortex SWD, plus USB-C serial (CH340C) for console and MCUboot recovery.
 
 Regenerate with `python3 scripts/gen.py .` (writes the .kicad_sch, symbol lib, BOMs and `fab/expected_nets.json`). Built with KiCad 7 file format; opens in 8/9.
@@ -16,11 +16,12 @@ Regenerate with `python3 scripts/gen.py .` (writes the .kicad_sch, symbol lib, B
 | Mic front end | FB1/FB2, C19–C21 RF filter, D6/D7 ESD, U3 OPA2365 | Balanced gain stage. G = 1 + 2·R22/Rg. **26 dB as built, bridge JP1 for 40 dB**. AIC3204 MICPGA adds up to 47.5 dB more |
 | Direct-mic option | C32/C33 (DNP) | Fit them to feed the mic straight into IN3_L/IN3_R and A/B the external preamp against the codec's own PGA |
 | Codec U2 | TLV320AIC3204 | IOVDD = +3V3D, LDOIN = +3V3A, internal AVDD/DVDD LDOs. Mic on MICPGA-L: IN1_L(+) / IN2_R(−) |
-| Headset drive | AIC3204 HPL/HPR → 100 µF → 2.2 Ω → jack | AC coupled, 10k bleeders. ~100 Hz corner into 16 Ω |
-| Sidetone | none extra | AIC3204 analog bypass (MICPGA → HP mixer, ~0 ms) or firmware path (~3–4 ms) |
+| Headset drive | AIC3204 LOL/LOR → 1 µF → OPA1622 U10 (inverting, gain −2.7: R35 27k / R18 10k) → 2.2 Ω → jack | DC coupled from ±5 V, about 2.9 Vrms per side before clipping. 16 Hz input corner. AIC3204 HPL/HPR unused. Input bias current gives up to about 50 mV DC offset at the jack (harmless to the speakers). Amp EN on P0.18, held off by R40 until firmware drives it high |
+| Amp supply U11 | TPS65135 single-inductor ±5 V (L3 2.2 µH) | VPOS = 1.24·(1 + R37/R38) = +4.96 V, VNEG = −1.24·R39/R38 = −4.98 V. 80 mA per rail: with 32 Ω speakers, cap the volume in firmware (full swing would exceed their 250 mW rating). On with SW1 |
+| Sidetone | none extra | AIC3204 analog bypass (MICPGA → line-out mixer, ~0 ms) or firmware path (~3–4 ms) |
 | Charger U6 | BQ24072 | EN1 = H / EN2 = L → 500 mA USB input limit. ISET 1.8k → ~500 mA charge. TMR open → default safety timer. TS: 10k via JP2 (cut JP2 to use pack NTC on TP14) |
-| Rails | U7 → +3V3D, U8 → +3V3A, U9 → +3V3U | SW1 turns U7/U8 off; charging still works. U9 runs only from USB and feeds only the CH340C |
-| Battery | J3 JST-PH 2-pin + THT pads TP4 (BAT+), TP5 (BAT−), TP14 (NTC) | Use a protected 1S Li-ion. JST-PH pack polarity isn't standardized, so check before plugging in |
+| Rails | U7 → +3V3D → FB3 → +3V3A, U11 → ±5 V, U9 → +3V3U | SW1 turns U7 and U11 off; charging still works. U9 runs only from USB and feeds only the CH340C |
+| Battery | BT1 18650 holder (MPD BH-18650-PC, back of board); J3 JST-PH 2-pin and THT pads TP4 (BAT+), TP5 (BAT−), TP14 (NTC) as alternatives | Use a protected 18650 (button top, so it fits the holder). Fit only one battery. JST-PH pack polarity isn't standardized, so check before plugging in |
 | USB-C J2 | HRO TYPE-C-31-M-12, USBLC6-2SC6, CH340C | 5.1k CC = 5 V sink. **The MDBT53V has no USB pins**, so USB is power + serial only |
 
 ## nRF5340 pin map
@@ -34,7 +35,8 @@ Regenerate with `python3 scripts/gen.py .` (writes the .kicad_sch, symbol lib, B
 | P0.11 | I2S SCK → BCLK | P1.11 | Link LED (amber) |
 | P0.12 | I2S MCK → MCLK | P1.12 | Charger ~CHG (open drain, use pull-up) |
 | P0.13 | Codec ~RESET (100k pull-down) | P1.13 | Charger ~PGOOD (open drain, use pull-up) |
-| P1.02 / P1.03 | I2C SDA / SCL (codec 0x18, 4.7k pull-ups) | P0.18, P0.02, P0.03, P0.05 | Spares on test pads (P0.02/03 are NFC pins: set UICR to use as GPIO) |
+| P1.02 / P1.03 | I2C SDA / SCL (codec 0x18, 4.7k pull-ups) | P0.18 | Headphone amp enable (high = on, 100k pull-down) |
+| | | P0.02, P0.03, P0.05 | Spares on test pads (P0.02/03 are NFC pins: set UICR to use as GPIO) |
 
 Buttons all switch to GND, so enable the internal pull-ups. The nRF5340's audio PLL gives exact 12.288 MHz MCK for 48 kHz / 16 kHz.
 
@@ -48,10 +50,10 @@ Buttons all switch to GND, so enable the internal pull-ups. The nRF5340's audio 
 - [x] **DC/DC parts** per Raytac ref 8.1.2 (normal-voltage mode): L1 10 µH DCC→DECR + C3 1 µF, L2 10 µH DCCD→DECD + C4 1 µF. Fitted. The module boots in LDO mode either way; turn DC/DC on in firmware (Zephyr: enable the nRF5340 DC/DC regulators for the app/net cores) for longer battery life. DCCH stays open (high-voltage mode only).
 - [ ] Layout: Raytac asks for many GND vias around the module, especially at the four corners, and for the module at the board edge. They also offer a free layout review (sales@raytac.com, subject "Layout reviewing – MDBT53V – <company>").
 - [ ] End-product label: "Contains FCC ID: SH6MDBT53V" / "Contains IC: 8017A-MDBT53V".
-- [ ] Measure headset speaker impedance on the PCI and Rugged headsets. The AIC3204 HP drivers are fine for 16–300 Ω at voice levels; very low impedances may want a real amp.
-- [ ] Choose ISET for the actual cell (ICHG ≈ 890 / RISET; aim for ~0.5C).
+- [ ] Measure headset speaker impedance on the PCI and Rugged headsets (32 Ω and 300 Ω versions exist) and set the firmware volume cap for 32 Ω.
+- [ ] Choose ISET for the actual cell (ICHG ≈ 890 / RISET). As built, about 500 mA: a 3000 mAh 18650 charges in about 6–7 h.
 - [ ] Confirm the LCSC numbers at order time. Ones marked "choose" in the full BOM need a pick (BQ24072, OPA2365, ESD diodes, buttons, slide switch, TRAPC5MX jack, 10-pin SWD header, 249 Ω / 1.5k / 1.8k / 2.2 Ω / 470 pF / 100 µF).
-- [ ] Alternates already noted in the BOM: TLV320AIC3254 (codec), AD8656 / OPA2350 (preamp), TPS7A2033 / RT9080-33 (LDOs).
+- [ ] Alternates already noted in the BOM: TLV320AIC3254 (codec), AD8656 / OPA2350 (preamp), TPS7A2033 / RT9080-33 (LDO).
 
 ## Checks done
 - All 360 component pins match their intended nets: the KiCad netlist export was compared against `fab/expected_nets.json`, with 0 mismatches.

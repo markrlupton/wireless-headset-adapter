@@ -13,7 +13,6 @@ LCSC = {
     "C15850":  ("Samsung", "CL21A106KAYNNNE", "Samsung Electro-Mechanics", "CL21A106KAYNNNE"),   # 10uF 25V X5R 0805
     "C14663":  ("YAGEO", "CC0603KRX7R9BB104", "YAGEO", "CC0603KRX7R9BB104"),                    # 100nF 50V X7R 0603
     "C15849":  ("Samsung", "CL10A105KB8NNNC", "Samsung Electro-Mechanics", "CL10A105KB8NNNC"),   # 1uF 50V X5R 0603
-    "C15008":  ("Samsung", "CL31A107MQHNNNE", "Samsung Electro-Mechanics", "CL31A107MQHNNNE"),   # 100uF 6.3V X5R 1206
     "C14858":  ("Samsung", "CL10C101JB8NNNC", "Samsung Electro-Mechanics", "CL10C101JB8NNNC"),   # 100pF 50V C0G 0603
     "C27694":  ("Samsung", "CL10C471JB8NNNC", "Samsung Electro-Mechanics", "CL10C471JB8NNNC"),   # 470pF 50V C0G 0603
     "C1779":   ("Samsung", "CL21A475KAQNNNE", "Samsung Electro-Mechanics", "CL21A475KAQNNNE"),   # 4.7uF 25V X5R 0805
@@ -25,6 +24,9 @@ LCSC = {
     "C4190":   ("UNI-ROYAL", "0603WAF2201T5E", "YAGEO", "RC0603FR-072K2L"),
     "C25803":  ("UNI-ROYAL", "0603WAF1003T5E", "YAGEO", "RC0603FR-07100KL"),
     "C23140":  ("UNI-ROYAL", "0603WAF330JT5E", "YAGEO", "RC0603FR-0733RL"),
+    "C22967":  ("UNI-ROYAL", "0603WAF2702T5E", "YAGEO", "RC0603FR-0727KL"),
+    "C23024":  ("UNI-ROYAL", "0603WAF3003T5E", "YAGEO", "RC0603FR-07300KL"),
+    "C23048":  ("UNI-ROYAL", "0603WAF4023T5E", "YAGEO", "RC0603FR-07402KL"),
     "C22939":  ("UNI-ROYAL", "0603WAF220KT5E", "YAGEO", "RC0603FR-072R2L"),
     "C25804":  ("UNI-ROYAL", "0603WAF1002T5E", "YAGEO", "RC0603FR-0710KL"),
     "C31850":  ("UNI-ROYAL", "0603WAF2202T5E", "YAGEO", "RC0603FR-0722KL"),
@@ -57,6 +59,14 @@ LCSC = {
     "C2918453": ("E-Switch", "TL3342F160QG/TR", "E-Switch", "TL3342F160QG/TR"),
 }
 
+# headphone amp and its +-5 V converter
+LCSC.update({
+    "C2876559": ("TI", "OPA1622IDRCR", "Texas Instruments", "OPA1622IDRCR"),
+    "C57950":   ("TI", "TPS65135RTER", "Texas Instruments", "TPS65135RTER"),
+    "C79317":   ("Murata", "DFE201612P-2R2M=P2", "Murata Electronics", "DFE201612P-2R2M=P2"),   # 2.2uH 2016
+    "C5339083": ("MPD", "BH-18650-PC", "MPD (Memory Protection Devices)", "BH-18650-PC"),   # 18650 holder, THT
+})
+
 # Parts not bought from LCSC (hand-solder), keyed by MPN in gen.py -> (global manufacturer, global MPN)
 NO_LCSC = {
     "Switchcraft TRAPC5MX": ("Switchcraft", "TRAPC5MX"),
@@ -76,7 +86,7 @@ LCSC_ONLY = {"CH340C", "TYPE-C-31-M-12"}
 JLC_DATE = "2026-12-13"
 JLC = {
     "C15850": ("Basic", 9368336), "C14663": ("Basic", 37328618), "C15849": ("Basic", 15016569),
-    "C15008": ("Basic", 1349608), "C14858": ("Basic", 5785673), "C27694": ("Extended", 5255),
+    "C14858": ("Basic", 5785673), "C27694": ("Extended", 5255),
     "C1779": ("Basic", 2019487), "C45783": ("Basic", 4178855),
     "C23162": ("Basic", 18560519), "C22935": ("Basic", 5751413), "C21190": ("Basic", 34953587),
     "C4190": ("Basic", 5431220), "C25803": ("Basic", 18242331), "C23140": ("Basic", 3857253),
@@ -91,4 +101,7 @@ JLC = {
     "C80670": ("Extended", 40176),
     "C165948": ("Extended", 189092), "C295747": ("Extended", 0), "C5155080": ("Extended", 5464),
     "C221841": ("Extended", 6355), "C2918453": ("Extended", 0),
+    "C22967": ("Basic", 543223), "C23024": ("Basic", 52032), "C23048": ("Extended", 74),
+    "C2876559": ("Extended", 2726), "C57950": ("Extended", 6383), "C79317": ("Extended", 5726),
+    "C5339083": ("Extended", 0),
 }

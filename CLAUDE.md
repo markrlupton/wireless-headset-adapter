@@ -26,11 +26,13 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 - MDBT53V-1M (nRF5340) has **no USB pins**. USB-C is power plus CH340C serial only.
 - Normal-voltage mode: VDD = VDDH = +3V3D. DC/DC parts per Raytac ref 8.1.2: L1 10uH DCC->DECR, L2 10uH DCCD->DECD,
   1uF on each. DCCH open. 32.768 kHz crystal on P0.00/P0.01 (internal load caps).
-- TLV320AIC3204 at I2C 0x18. Mic into MICPGA-L: IN1_L(+)/IN2_R(-). IN3_L/R is a DNP direct-mic option. Headset is driven from
-  HPL/HPR through 100uF AC coupling.
+- TLV320AIC3204 at I2C 0x18. Mic into MICPGA-L: IN1_L(+)/IN2_R(-). IN3_L/R is a DNP direct-mic option. Headset is driven by an
+  OPA1622 (inverting, gain -2.7, DC coupled) from codec LOL/LOR; HPL/HPR unused. OPA1622 EN = P0.18 (100k pull-down).
+  Its +-5 V rail is a TPS65135 (single inductor, 80 mA per rail) on VSYS, enabled with the LDO by SW1.
 - OPA2365 balanced mic preamp: 26 dB, or 40 dB with JP1 bridged.
-- Power: USB-C -> BQ24072 (EN1=H/EN2=L, 500 mA) -> VSYS -> LP5907-3.3 x2 (+3V3D, +3V3A). The third LP5907 runs from VBUS
-  and feeds only the CH340C. SW1 cuts the 3.3 V LDOs while charging keeps working. Battery: JST-PH + THT pads (BAT+, BAT-, NTC).
+- Power: USB-C -> BQ24072 (EN1=H/EN2=L, 500 mA) -> VSYS -> one LP5907-3.3 (+3V3D; +3V3A through ferrite FB3) and the
+  TPS65135. The second LP5907 runs from VBUS and feeds only the CH340C. SW1 cuts the LDO and the +-5 V while charging keeps
+  working. Battery: one protected 18650 in BT1 (MPD BH-18650-PC holder on the back), or JST-PH J3 / THT pads (BAT+, BAT-, NTC).
 - Programming: 10-pin 1.27 mm Cortex SWD (nRF5340 DK debug-out) + Tag-Connect TC2030-NL, then MCUboot serial recovery over
   the CH340C.
 - README.md has the pin map and open items.
@@ -41,8 +43,10 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 3. ~~Pick LCSC numbers~~ done 2026-12-13. `scripts/sourcing.py` maps each LCSC part to a global MPN; gen.py writes
    `fab/*_BOM_{JLC,full,DigiKey,Mouser,Newark}.csv`. Still to verify: TL3342 LCSC C2918453 and MDBT53V stock (LCSC was out).
 4. PCB started 2026-12-13: `scripts/pcb.py` (run with KiCad's python, see its docstring) writes a placed, unrouted
-   50x70 mm 4-layer board: antenna top with full-width keep-out, J1/SW1/J2 on the bottom edge, J3 right edge,
-   GND on all four layers, stitching vias round the module. **Once anyone hand-edits the .kicad_pcb in KiCad, stop
-   running pcb.py: it rebuilds the board from scratch.** Placement tightened 2026-12-13 (DC/DC column
-   at module pins, crystal under XL1/XL2, passives packed nearest their pins, battery pads under J3). Next: route
-   (DC/DC + decoupling first, then I2S, codec analog, power), add GND vias round the module, then DRC.
+   50x98 mm 4-layer board: antenna top with full-width keep-out, J1 (nose sticking 7 mm past the edge for the panel
+   nut)/SW1/J2 on the bottom edge, J3 right edge, BT1 18650 holder on the back (no through-holes under its body),
+   GND on all four layers, stitching vias round the module. `scripts/route.py` then sets net classes, autoroutes with
+   Freerouting (CLI v2.6.0, not in the repo), adds GND stitching vias and refills. Run order: gen.py, pcb.py, route.py.
+   **Once anyone hand-edits the .kicad_pcb in KiCad, stop running pcb.py and route.py: they rebuild the board.**
+   2026-12-13 respin: OPA1622 amp + TPS65135 added, headset DC coupled, +3V3A LDO merged into +3V3D (FB3), 18650 holder.
+   Next: review the autorouted critical nets (DC/DC loops, TPS65135 loop, mic front end, crystal), then DRC.
