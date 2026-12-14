@@ -46,8 +46,10 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
    50x98 mm 4-layer board: antenna top with full-width keep-out, J1 (nose sticking 7 mm past the edge for the panel
    nut)/SW1/J2 on the bottom edge, J3 right edge, BT1 18650 holder on the back (no through-holes under its body),
    GND on all four layers, stitching vias round the module. `scripts/route.py` then sets net classes, autoroutes with
-   Freerouting (CLI v2.6.0, not in the repo), adds GND stitching vias and refills. Run order: gen.py, pcb.py, route.py, then `python3 scripts/fab.py .` for the JLC files.
+   Freerouting (CLI v2.6.0, not in the repo), adds GND stitching vias and refills. `scripts/silk.py` (KiCad's python)
+   then lays out the silkscreen. Run order: gen.py, pcb.py, route.py, silk.py, then `python3 scripts/fab.py .` for the JLC files.
    **Once anyone hand-edits the .kicad_pcb in KiCad, stop running pcb.py and route.py: they rebuild the board.**
+   silk.py only touches silk, so it is safe after copper edits, but stop running it once the silk is hand-tuned.
    2026-12-13 respin: OPA1622 amp + TPS65135 added, headset DC coupled, +3V3A LDO merged into +3V3D (FB3), 18650 holder.
    Critical-net review done 2026-12-13: pcb.py now pins every decoupling cap, converter inductor, feedback/gain
    resistor and jack ESD part to its IC pin (ANCHORS), keeps fan-out lanes clear in front of the codec's I2S pins
@@ -65,4 +67,13 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
    above) and all (every fitted part with an LCSC number; J1 stays hand-soldered), so the owner can pick at order time.
    Absolute origin throughout. Re-run it after any board change, including hand edits (it doesn't rebuild the board).
    BT1 pins drilled 2.0 mm (KiCad's 1.57 mm stock drill equals the flat pin's diagonal).
-   Still open: silk cleanup and the 6 starved-thermal notes on the QFN thermal vias (hand-review in KiCad).
+   Still open: the 6 starved-thermal notes on the QFN thermal vias (hand-review in KiCad).
+6. Silkscreen done 2026-12-14: `scripts/silk.py` places every label at 1.0 mm / 0.15 mm (JLC's minimum legible size)
+   beside its own part, clear of pads, holes, other silk and part bodies, and never where it could be read as a
+   look-alike neighbour's (two-pad parts all look alike; ICs, buttons and connectors don't). Buttons and test points
+   show their function (PTT, VOL+, TX, BAT+ ...); connectors, LEDs and SW1 get function labels; J3/BT1 get +/- marks;
+   BT1 gets the 65-68 mm cell note; title and rev on the front. Labels are footprint fields named "Silk ...".
+   19 references in the densest clusters have no unambiguous spot and are left off the silk (they stay on the
+   assembly PDFs); the script lists them. DRC silk notes went from 219 to 2: the pin-1 triangles of U6 and U11
+   touch the pad of the cap anchored beside them (C36, C45). The fab export trims them, and moving them would
+   point them at the wrong pin.

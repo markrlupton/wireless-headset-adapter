@@ -1,7 +1,7 @@
 # Wireless Headset Adapter — Rev 0.1
 
 Battery-powered box that a single analog racing headset (TA5F plug, PCI / Rugged compatible) plugs into, with a 2.4 GHz link to the intercom.
-Schematic done; board placed and autorouted (`scripts/pcb.py`, `scripts/route.py`): 50 × 98 mm (1.97 × 3.86 in), 4 layers, with an 18650 holder on the back.
+Schematic done; board placed, autorouted and silkscreened (`scripts/pcb.py`, `scripts/route.py`, `scripts/silk.py`): 50 × 98 mm (1.97 × 3.86 in), 4 layers, with an 18650 holder on the back.
 
 **Core:** Raytac MDBT53V-1M (nRF5340, pre-certified, chip antenna), TLV320AIC3204 codec, OPA2365 mic preamp, OPA1622 headphone amp on a ±5 V TPS65135 rail.
 **Power:** USB-C 5 V → BQ24072 power-path charger → VSYS → one LP5907 3.3 V LDO (+3V3D, with +3V3A split off through ferrite FB3) and the TPS65135 ±5 V converter. One 18650 cell.
@@ -62,7 +62,7 @@ Buttons all switch to GND, so enable the internal pull-ups. The nRF5340's audio 
 - [ ] Measure headset speaker impedance on the PCI and Rugged headsets (32 Ω and 300 Ω versions exist) and set the firmware volume cap for 32 Ω.
 - [ ] Choose ISET for the actual cell (ICHG ≈ 890 / RISET). As built, about 500 mA: a 3000 mAh 18650 charges in about 6–7 h.
 - [ ] Confirm the LCSC numbers at order time. Ones marked "choose" in the full BOM need a pick (BQ24072, OPA2365, ESD diodes, buttons, slide switch, TRAPC5MX jack, 10-pin SWD header, 249 Ω / 1.5k / 1.8k / 2.2 Ω / 470 pF / 100 µF).
-- [ ] Silkscreen cleanup in KiCad: DRC lists 13 silk-to-edge, 90 silk-overlap and 116 silk-over-copper notes. Cosmetic (fab.py subtracts the mask openings from the silk), but some reference designators overlap.
+- [x] Silkscreen (`scripts/silk.py`): every label is 1.0 mm (JLC's minimum legible size) and sits beside its own part, never over a pad or where it could be read as a neighbour's. Buttons and test points are labelled by function (PTT, BOOT, VOL+, VOL−, RESET; TX, RX, VSYS …), the battery wire pads read + / − / NTC on the front and BAT+ / BAT− / NTC on the back, and the jack, battery connector, SWD header, power switch and LEDs (STAT, LINK, CHG) are named. In the densest clusters 19 references have no clear spot and are left off the silk: C2, C4, C7, C12, C14, C16, C25, C26, C27, C31, D6, D7, FB1, R1, R20, R21, R22, R23, R29. Use the assembly PDFs for those. DRC has 2 silk notes left: the pin-1 triangles of U6 and U11 touch the next capacitor's pad. The Gerber export trims them, so they print fine.
 - [ ] Alternates already noted in the BOM: TLV320AIC3254 (codec), AD8656 / OPA2350 (preamp), TPS7A2033 / RT9080-33 (LDO).
 
 ## Checks done
