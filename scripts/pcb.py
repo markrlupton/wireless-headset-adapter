@@ -124,9 +124,14 @@ FIXED = {
 for ref, (x, y, r) in FIXED.items(): place(ref, x, y, r)
 
 # 18650 holder on the back: + pin 3.2 mm below the module, cell along the board. Its body only blocks the back;
-# the two pins and two locating pegs go through, so they block both sides.
+# the two pins and two mounting holes go through, so they block both sides.
 BT_X, BT_TOP = 25.85, 17.7
 bt = FP["BT1"]
+# KiCad's footprint drills the pins 1.57 mm, exactly the diagonal of MPD's 0.38 x 1.52 mm flat pin (MPD's layout
+# shows a 1.38 x 2.40 mm slot). 2.0 mm round gives clearance and still leaves a 0.5 mm ring on the 3 mm pad.
+for pd in bt.Pads():
+    if pd.GetNumber() in ("1", "2"):
+        pd.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(2.0), pcbnew.FromMM(2.0)))
 bt.SetPosition(P(0, 0)); bt.SetOrientationDegrees(90)
 bt.Flip(P(0, 0), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
 py = min(pad_y for pad_y in (pcbnew.ToMM(pd.GetPosition().y) - ORG[1] for pd in bt.Pads()))

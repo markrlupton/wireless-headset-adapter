@@ -32,7 +32,7 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 - OPA2365 balanced mic preamp: 26 dB, or 40 dB with JP1 bridged.
 - Power: USB-C -> BQ24072 (EN1=H/EN2=L, 500 mA) -> VSYS -> one LP5907-3.3 (+3V3D; +3V3A through ferrite FB3) and the
   TPS65135. The second LP5907 runs from VBUS and feeds only the CH340C. SW1 cuts the LDO and the +-5 V while charging keeps
-  working. Battery: one protected 18650 in BT1 (MPD BH-18650-PC holder on the back), or JST-PH J3 / THT pads (BAT+, BAT-, NTC).
+  working. Battery: one protected button-top 18650, 65-68 mm long, in BT1 (MPD BH-18650-PC holder on the back; pcb.py drills its pins 2.0 mm), or JST-PH J3 / THT pads (BAT+, BAT-, NTC).
 - Programming: 10-pin 1.27 mm Cortex SWD (nRF5340 DK debug-out) + Tag-Connect TC2030-NL, then MCUboot serial recovery over
   the CH340C.
 - README.md has the pin map and open items.

@@ -21,7 +21,7 @@ Regenerate with `python3 scripts/gen.py .` (writes the .kicad_sch, symbol lib, B
 | Sidetone | none extra | AIC3204 analog bypass (MICPGA → line-out mixer, ~0 ms) or firmware path (~3–4 ms) |
 | Charger U6 | BQ24072 | EN1 = H / EN2 = L → 500 mA USB input limit. ISET 1.8k → ~500 mA charge. TMR open → default safety timer. TS: 10k via JP2 (cut JP2 to use pack NTC on TP14) |
 | Rails | U7 → +3V3D → FB3 → +3V3A, U11 → ±5 V, U9 → +3V3U | SW1 turns U7 and U11 off; charging still works. U9 runs only from USB and feeds only the CH340C |
-| Battery | BT1 18650 holder (MPD BH-18650-PC, back of board); J3 JST-PH 2-pin and THT pads TP4 (BAT+), TP5 (BAT−), TP14 (NTC) as alternatives | Use a protected 18650 (button top, so it fits the holder). Fit only one battery. JST-PH pack polarity isn't standardized, so check before plugging in |
+| Battery | BT1 18650 holder (MPD BH-18650-PC, back of board); J3 JST-PH 2-pin and THT pads TP4 (BAT+), TP5 (BAT−), TP14 (NTC) as alternatives | Use a protected button-top 18650 no longer than 68 mm: MPD rates the holder for 65–68 mm cells, and many protected cells are 69–70 mm. Pin holes are 2.0 mm (KiCad's stock 1.57 mm leaves no clearance on the flat pins). Fit only one battery. JST-PH pack polarity isn't standardized, so check before plugging in |
 | USB-C J2 | HRO TYPE-C-31-M-12, USBLC6-2SC6, CH340C | 5.1k CC = 5 V sink. **The MDBT53V has no USB pins**, so USB is power + serial only |
 
 ## nRF5340 pin map

@@ -281,7 +281,7 @@ add("J3", "Battery_JST_PH2", "BATTERY 1S Li-ion", FP["JST2"], 563.88, 299.72, {"
     mpn="JST S2B-PH-SM4-TB", lcsc="C295747", note="Use a protected cell. Check pack polarity - JST-PH packs are not standardized")
 add("BT1", "Battery_18650_Holder", "18650 holder", FP["BH18650"], 530.86, 299.72, {"1": "VBAT", "2": "GND"},
     mpn="MPD BH-18650-PC", lcsc="C5339083",
-    note="On the back of the board, cell under the PCB. Use a protected 18650 (button top). In parallel with J3 / TP4-TP5: fit only one battery")
+    note="On the back of the board, cell under the PCB. Use a protected button-top 18650, 65-68 mm long (MPD's limit; many protected cells are 69-70 mm and won't fit). In parallel with J3 / TP4-TP5: fit only one battery")
 add("SW1", "SW_SPDT", "POWER", FP["SLIDE"], 187.96, 375.92, {"1": "VSYS", "2": "LDO_EN", "3": None},
     mpn="C&K PCM12SMTR", lcsc="C221841", note="Turns the 3.3V LDOs off; charging still works when off")
 
