@@ -46,7 +46,7 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
    50x98 mm 4-layer board: antenna top with full-width keep-out, J1 (nose sticking 7 mm past the edge for the panel
    nut)/SW1/J2 on the bottom edge, J3 right edge, BT1 18650 holder on the back (no through-holes under its body),
    GND on all four layers, stitching vias round the module. `scripts/route.py` then sets net classes, autoroutes with
-   Freerouting (CLI v2.6.0, not in the repo), adds GND stitching vias and refills. Run order: gen.py, pcb.py, route.py.
+   Freerouting (CLI v2.6.0, not in the repo), adds GND stitching vias and refills. Run order: gen.py, pcb.py, route.py, then `python3 scripts/fab.py .` for the JLC files.
    **Once anyone hand-edits the .kicad_pcb in KiCad, stop running pcb.py and route.py: they rebuild the board.**
    2026-12-13 respin: OPA1622 amp + TPS65135 added, headset DC coupled, +3V3A LDO merged into +3V3D (FB3), 18650 holder.
    Critical-net review done 2026-12-13: pcb.py now pins every decoupling cap, converter inductor, feedback/gain
@@ -58,4 +58,9 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
    matched no pad, so the USB-C shell had no net). gen.py no longer overwrites an existing .kicad_pro (that wiped
    the board rules and net classes). DRC: 0 unconnected, no clearance/width errors; board pads match
    expected_nets.json (405/405).
-   Next: hand-review in KiCad (silk cleanup, the 6 starved-thermal notes on QFN thermal vias), then fab outputs.
+5. Fab outputs done 2026-12-14: `scripts/fab.py` (plain python3, kicad-cli only) gates on DRC, then writes
+   `fab/gerbers/` + `*_gerbers.zip` (JLC's KiCad settings: Protel ext, no X2, mask subtracted from silk; Excellon mm,
+   PTH/NPTH split, alternate mode for J2's slots), `*_CPL_JLC.csv` for the JLC BOM parts, and top/bottom assembly PDFs.
+   Absolute origin throughout. Re-run it after any board change, including hand edits (it doesn't rebuild the board).
+   BT1 pins drilled 2.0 mm (KiCad's 1.57 mm stock drill equals the flat pin's diagonal).
+   Still open: silk cleanup and the 6 starved-thermal notes on the QFN thermal vias (hand-review in KiCad).

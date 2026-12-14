@@ -9,6 +9,8 @@ Schematic done; board placed and autorouted (`scripts/pcb.py`, `scripts/route.py
 
 Regenerate with `python3 scripts/gen.py .` (writes the .kicad_sch, symbol lib, BOMs and `fab/expected_nets.json`). Built with KiCad 7 file format; opens in 8/9.
 
+Fab outputs: `python3 scripts/fab.py .` writes the JLC upload set to `fab/`: `wireless_headset_adapter_gerbers.zip` (Gerbers and drills, also unzipped in `fab/gerbers/`), `wireless_headset_adapter_CPL_JLC.csv` (placement for the parts on `wireless_headset_adapter_BOM_JLC.csv`), and top and bottom assembly drawings (PDF) for the hand-soldered parts. It stops if DRC finds anything other than silkscreen notes and the QFN starved thermals. Order 4 layers, 1.6 mm. In JLC's placement preview, check D3 (LED) faces the right way; the rest of the JLC parts are R and C.
+
 ## Blocks
 | Block | Parts | Notes |
 |---|---|---|
@@ -53,9 +55,10 @@ Buttons all switch to GND, so enable the internal pull-ups. The nRF5340's audio 
 - [ ] Measure headset speaker impedance on the PCI and Rugged headsets (32 Ω and 300 Ω versions exist) and set the firmware volume cap for 32 Ω.
 - [ ] Choose ISET for the actual cell (ICHG ≈ 890 / RISET). As built, about 500 mA: a 3000 mAh 18650 charges in about 6–7 h.
 - [ ] Confirm the LCSC numbers at order time. Ones marked "choose" in the full BOM need a pick (BQ24072, OPA2365, ESD diodes, buttons, slide switch, TRAPC5MX jack, 10-pin SWD header, 249 Ω / 1.5k / 1.8k / 2.2 Ω / 470 pF / 100 µF).
+- [ ] Silkscreen cleanup in KiCad: DRC lists 13 silk-to-edge, 90 silk-overlap and 116 silk-over-copper notes. Cosmetic (fab.py subtracts the mask openings from the silk), but some reference designators overlap.
 - [ ] Alternates already noted in the BOM: TLV320AIC3254 (codec), AD8656 / OPA2350 (preamp), TPS7A2033 / RT9080-33 (LDO).
 
 ## Checks done
-- All 360 component pins match their intended nets: the KiCad netlist export was compared against `fab/expected_nets.json`, with 0 mismatches.
+- All 405 component pins match their intended nets, on the schematic and on the board: the KiCad netlist export was compared against `fab/expected_nets.json`, with 0 mismatches.
 - No single-pin nets.
-- KiCad 7's CLI has no ERC, so **run ERC in KiCad 8/9** on first open.
+- ERC (KiCad 10): 0 violations. DRC: 0 unconnected, no clearance, width or hole errors.
