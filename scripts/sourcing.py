@@ -41,6 +41,7 @@ LCSC = {
     "C72043":  ("Everlight", "19-217/GHC-YR1S2/3T", "Lite-On", "LTST-C191KGKT"),
     "C72038":  ("Everlight", "19-213/Y2C-CQ2R2L/3T(CY)", "Lite-On", "LTST-C191KSKT"),
     "C2286":   ("Hubei KENTO", "KT-0603R", "Lite-On", "LTST-C191KRKT"),
+    "C2289":   ("Hubei KENTO", "KT-0603YG", "Lite-On", "LTST-C191KGKT"),   # yellow-green 570 nm, Vf ~2.0 V (replaces C72043, 0 stock)
     "C97640":  ("Nexperia", "PESD5V0S1BB,115", "Nexperia", "PESD5V0S1BB,115"),
     "C409342": ("TXC", "9H03200033", "TXC", "9H03200033"),                                     # 32.768k 9pF 3215
     # ICs / module
@@ -95,7 +96,7 @@ JLC = {
     "C22919": ("Extended", 79347), "C4177": ("Basic", 525491), "C22843": ("Basic", 2850009),
     "C23186": ("Basic", 14016781),
     "C713281": ("Extended", 7589), "C85833": ("Extended", 1449327),
-    "C72043": ("Extended", 0), "C72038": ("Extended", 0), "C2286": ("Basic", 10114786),
+    "C72043": ("Extended", 0), "C72038": ("Extended", 0), "C2286": ("Basic", 10114786), "C2289": ("Extended", 81568),
     "C97640": ("Extended", 22382), "C409342": ("Extended", 8705),
     "C6300378": ("Extended", 0), "C24109": ("Extended", 404), "C130011": ("Extended", 8328),
     "C7519": ("Extended", 4505), "C84681": ("Extended", None), "C140288": ("Extended", 5400),

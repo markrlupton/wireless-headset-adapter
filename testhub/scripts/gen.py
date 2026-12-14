@@ -129,7 +129,7 @@ for X, x0, dx in (("A", 180.34, 0), ("B", 180.34, 1)):
         (f"L{2 + 2 * dx}", "L", "10uH", "L0603", f"{X}_DCCD", f"{X}_DECD", "Murata LQM18DN100M70L", "C713281", "DC/DC digital, Raytac ref 8.1.2"),
         (f"C{4 + n}", "C", "1uF", "C0603", f"{X}_DECD", "GND", "0603 X7R 16V", "C15849", "DECD"),
         (f"Y{1 + dx}", "Crystal", "32.768kHz", "XTAL", f"{X}_XL1", f"{X}_XL2", "TXC 9H03200033 9pF", "C409342", "Internal load caps"),
-        (f"D{1 + 2 * dx}", "LED", "GREEN", "LED", f"{X}_LED1_A", "GND", "0603 green LED", "C72043", "Status (P0.31)"),
+        (f"D{1 + 2 * dx}", "LED", "GREEN", "LED", f"{X}_LED1_A", "GND", "KENTO KT-0603YG 0603 yellow-green LED (Vf 2.0-2.2V)", "C2289", "Status (P0.31). Low-Vf green: ~1.2 mA from 3.3V through 1k"),
         (f"R{1 + n}", "R", "1k", "R0603", f"{X}_LED1", f"{X}_LED1_A", R0603, "C21190", ""),
         (f"D{2 + 2 * dx}", "LED", "RED", "LED", f"{X}_LED2_A", "GND", "0603 red LED", "C2286", "Link (P1.11)"),
         (f"R{2 + n}", "R", "1k", "R0603", f"{X}_LED2", f"{X}_LED2_A", R0603, "C21190", ""),

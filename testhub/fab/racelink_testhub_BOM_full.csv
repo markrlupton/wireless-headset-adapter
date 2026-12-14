@@ -3,7 +3,7 @@ Qty,Designator,Value,Description / MPN,Footprint,LCSC,Assembly,Note
 4,"C1,C11,C21,C22",10uF,0805 X5R,C_0805_2012Metric,C15850,JLC,Module VDD bulk; Teensy 3V3 out; VIN bulk
 2,"C2,C12",100nF,0603 X7R,C_0603_1608Metric,C14663,JLC,Module VDD/VDDH
 8,"C3,C4,C5,C6,C13,C14,C15,C16",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,JLC,DECD; DECR; LDO in; LDO out
-2,"D1,D3",GREEN,0603 green LED,LED_0603_1608Metric,C72043,hand,Status (P0.31)
+2,"D1,D3",GREEN,KENTO KT-0603YG 0603 yellow-green LED (Vf 2.0-2.2V),LED_0603_1608Metric,C2289,hand,Status (P0.31). Low-Vf green: ~1.2 mA from 3.3V through 1k
 2,"D2,D4",RED,0603 red LED,LED_0603_1608Metric,C2286,JLC,Link (P1.11)
 2,"J1,J2",SWD 10-pin 1.27mm,Samtec FTSH-105-01-L-DV-K,PinHeader_2x05_P1.27mm_Vertical_SMD,C5155080,hand,nRF5340 DK Debug out / J-Link
 1,J3,EXPANSION,XFCN PZ254V-11-08P (1x8 2.54 mm male header),PinHeader_1x08_P2.54mm_Vertical,C492407,hand,"I2C (Wire), Serial4, D22, D41 for a codec / INA226 add-on later"

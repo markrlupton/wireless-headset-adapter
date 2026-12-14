@@ -334,7 +334,7 @@ groups = [
     ("SW5", "Button", "VOL-", "BTN", "BTN_VOLDN", "GND", "E-Switch TL3342F160QG/TR", "C2918453", ""),
     ("SW6", "Button", "RESET", "BTN", "nRESET", "GND", "E-Switch TL3342F160QG/TR", "C2918453", ""),
     ("R7", "R", "1k", "R0603", "LED_STAT", "LED1_A", R0603, "C21190", ""),
-    ("D1", "LED", "GREEN", "LED", "LED1_A", "GND", "0603 green LED", "C72043", "Status"),
+    ("D1", "LED", "GREEN", "LED", "LED1_A", "GND", "KENTO KT-0603YG 0603 yellow-green LED (Vf 2.0-2.2V)", "C2289", "Status. Low-Vf green: ~1.2 mA from 3.3V through 1k"),
     ("R8", "R", "1k", "R0603", "LED_LINK", "LED2_A", R0603, "C21190", ""),
     ("D2", "LED", "AMBER", "LED", "LED2_A", "GND", "0603 amber/yellow LED", "C72038", "Radio link"),
     ("R9", "R", "2.2k", "R0603", "VBUS", "LED3_A", R0603, "C4190", ""),
@@ -646,5 +646,24 @@ for dist, (key, hdr) in DIST_FMT.items():
             note = "Not stocked here - buy from LCSC " + m["lcsc"] if gm in sourcing.LCSC_ONLY else ""
             w.writerow([sourcing.DIST.get(gm, {}).get(key, ""), m["mfr"], gm, len(m["refs"]),
                         ",".join(sorted(m["refs"], key=refkey)), note])
+# LCSC order BOM: every fitted part that has an LCSC number, one line per LCSC number, quantity per board. LCSC's BOM
+# tool (lcsc.com/bom) needs Quantity plus one of LCSC Part Number / Mfr.# / Description; its "Quantity Multiple"
+# box scales it to N boards. J1 (TRAPC5MX) isn't sold by LCSC: it is on the DigiKey/Mouser/Newark BOMs.
+lcsc_lines = {}
+for (val, fp, mpn, lcsc, dnp), refs in rows:
+    if dnp or no_part(refs) or not lcsc: continue
+    m = lcsc_lines.setdefault(lcsc, dict(refs=[], desc=set(), fp=fp.split(":")[1]))
+    m["refs"] += refs
+    # R and C: value and size only (the schematic text gives the minimum spec, not the stocked part's)
+    size = re.search(r"_(\d{4})_", fp)
+    m["desc"].add(f"{val} {size.group(1)}" if refs[0][0] in "RC" and size else mpn)
+with open(f"{OUT}/fab/{PROJ}_BOM_LCSC.csv", "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["Quantity", "LCSC Part Number", "Manufacturer", "Manufacture Part Number", "Description", "Package",
+                "Designator"])
+    for lcsc, m in sorted(lcsc_lines.items(), key=lambda kv: refkey(min(kv[1]["refs"], key=refkey))):
+        lmfr, lmpn = sourcing.LCSC[lcsc][:2]
+        w.writerow([len(m["refs"]), lcsc, lmfr, lmpn, min(m["desc"], key=len), m["fp"],
+                    ",".join(sorted(m["refs"], key=refkey))])
 json.dump({f"{r}.{p}": n for (r, p), n in EXPECT.items()}, open(f"{OUT}/fab/expected_nets.json", "w"), indent=1)
 print("parts", len(PARTS), "pins", len(EXPECT))

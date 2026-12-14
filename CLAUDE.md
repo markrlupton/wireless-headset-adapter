@@ -41,7 +41,8 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 1. ~~Run ERC~~ done 2026-12-13: 0 violations, netlist matches expected_nets.json.
 2. ~~Check the MDBT53V footprint against Raytac spec~~ done 2026-12-13: fixed column x (0.6/1.55/6.25/7.2). Raytac's CAD package is behind their Support page (not public), so only the spec drawing was checked.
 3. ~~Pick LCSC numbers~~ done 2026-12-13. `scripts/sourcing.py` maps each LCSC part to a global MPN; gen.py writes
-   `fab/*_BOM_{JLC,full,DigiKey,Mouser,Newark}.csv`. Still to verify: TL3342 LCSC C2918453 and MDBT53V stock (LCSC was out).
+   `fab/*_BOM_{JLC_basic,JLC_all,full,LCSC,DigiKey,Mouser,Newark}.csv` (LCSC = every fitted LCSC part with a per-board
+   quantity, for an LCSC parts order). Still to verify: TL3342 LCSC C2918453 and MDBT53V stock (LCSC was out).
 4. PCB started 2026-12-13: `scripts/pcb.py` (run with KiCad's python, see its docstring) writes a placed, unrouted
    50x98 mm 4-layer board: antenna top with full-width keep-out, J1 (nose sticking 7 mm past the edge for the panel
    nut)/SW1/J2 on the bottom edge, J3 right edge, BT1 18650 holder on the back (no through-holes under its body),

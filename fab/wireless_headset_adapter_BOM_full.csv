@@ -9,7 +9,7 @@ Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN 
 1,C26,22uF,0805 X5R 10V,C_0805_2012Metric,C45783,CL21A226MAQNNNE,Samsung Electro-Mechanics,CL21A226MAQNNNE,Basic,4178855,JLC,fit,DC gain = 1
 2,"C32,C33",1uF,0603 X7R 16V,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Samsung Electro-Mechanics,CL10A105KB8NNNC,Basic,15016569,,DNP,DNP - fit to test mic straight into codec
 1,C34,4.7uF,0805 X7R 16V,C_0805_2012Metric,C1779,CL21A475KAQNNNE,Samsung Electro-Mechanics,CL21A475KAQNNNE,Basic,2019487,JLC,fit,U6 IN
-1,D1,GREEN,0603 green LED,LED_0603_1608Metric,C72043,19-217/GHC-YR1S2/3T,Lite-On,LTST-C191KGKT,Extended,0,hand,fit,Status
+1,D1,GREEN,KENTO KT-0603YG 0603 yellow-green LED (Vf 2.0-2.2V),LED_0603_1608Metric,C2289,KT-0603YG,Lite-On,LTST-C191KGKT,Extended,81568,hand,fit,Status. Low-Vf green: ~1.2 mA from 3.3V through 1k
 1,D2,AMBER,0603 amber/yellow LED,LED_0603_1608Metric,C72038,19-213/Y2C-CQ2R2L/3T(CY),Lite-On,LTST-C191KSKT,Extended,0,hand,fit,Radio link
 1,D3,RED,0603 red LED,LED_0603_1608Metric,C2286,KT-0603R,Lite-On,LTST-C191KRKT,Basic,10114786,JLC,fit,"Charging (hardware, works with MCU off)"
 4,"D4,D5,D6,D7",ESD 5V,"Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523",D_SOD-523,C97640,"PESD5V0S1BB,115",Nexperia,"PESD5V0S1BB,115",Extended,22382,hand,fit,At jack
