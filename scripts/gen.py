@@ -598,13 +598,18 @@ for p in PARTS:
     grp[(p["value"], p["fp"], p["mpn"], p["lcsc"], p["dnp"])].append(p["ref"])
 rows = sorted(grp.items(), key=lambda kv: refkey(sorted(kv[1], key=refkey)[0]))
 os.makedirs(f"{OUT}/fab", exist_ok=True)
-with open(f"{OUT}/fab/{PROJ}_BOM_JLC.csv", "w", newline="") as f:
-    w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "JLC Library", "JLC Stock"])
-    for (val, fp, mpn, lcsc, dnp), refs in rows:
-        if dnp or refs[0].startswith(("JP", "TP")) or refs == ["J4"] or not by_jlc(lcsc): continue
-        st, qty = jlc(lcsc)
-        w.writerow([val, ",".join(sorted(refs, key=refkey)), fp.split(":")[1], lcsc, st, qty])
 def no_part(refs): return refs[0].startswith(("JP", "TP")) or refs == ["J4"]
+# JLC assembly BOMs, two options (fab.py writes the matching CPL for each):
+#   basic: Basic library parts only; everything else is hand-soldered (the Rev 0.1 plan)
+#   all:   every fitted part with an LCSC number. Each Extended part adds JLC's setup fee, out-of-stock ones need JLC
+#          global sourcing or your own parts, and J1 (no LCSC part) is still hand-soldered.
+for name, pick in (("basic", by_jlc), ("all", bool)):
+    with open(f"{OUT}/fab/{PROJ}_BOM_JLC_{name}.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "JLC Library", "JLC Stock"])
+        for (val, fp, mpn, lcsc, dnp), refs in rows:
+            if dnp or no_part(refs) or not pick(lcsc): continue
+            st, qty = jlc(lcsc)
+            w.writerow([val, ",".join(sorted(refs, key=refkey)), fp.split(":")[1], lcsc, st, qty])
 def global_mpn(mpn, lcsc):
     if lcsc: return sourcing.LCSC[lcsc][2:]
     return sourcing.NO_LCSC.get(mpn, ("", ""))

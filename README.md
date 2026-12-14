@@ -9,7 +9,14 @@ Schematic done; board placed and autorouted (`scripts/pcb.py`, `scripts/route.py
 
 Regenerate with `python3 scripts/gen.py .` (writes the .kicad_sch, symbol lib, BOMs and `fab/expected_nets.json`). Built with KiCad 7 file format; opens in 8/9.
 
-Fab outputs: `python3 scripts/fab.py .` writes the JLC upload set to `fab/`: `wireless_headset_adapter_gerbers.zip` (Gerbers and drills, also unzipped in `fab/gerbers/`), `wireless_headset_adapter_CPL_JLC.csv` (placement for the parts on `wireless_headset_adapter_BOM_JLC.csv`), and top and bottom assembly drawings (PDF) for the hand-soldered parts. It stops if DRC finds anything other than silkscreen notes and the QFN starved thermals. Order 4 layers, 1.6 mm. In JLC's placement preview, check D3 (LED) faces the right way; the rest of the JLC parts are R and C.
+Fab outputs: `python3 scripts/fab.py .` writes the JLC upload set to `fab/`: `wireless_headset_adapter_gerbers.zip` (Gerbers and drills, also unzipped in `fab/gerbers/`), two JLC assembly options, each a BOM plus a matching CPL, and top and bottom assembly drawings (PDF) for the hand-soldered parts. It stops if DRC finds anything other than silkscreen notes and the QFN starved thermals. Order 4 layers, 1.6 mm.
+
+| Option | Upload | JLC places | You hand-solder |
+|---|---|---|---|
+| Basic only | `wireless_headset_adapter_BOM_JLC_basic.csv` + `wireless_headset_adapter_CPL_JLC_basic.csv` | 82 Basic parts (R, C, D3), no Extended setup fees | everything else; order it from the DigiKey/Mouser/Newark BOMs |
+| All parts | `wireless_headset_adapter_BOM_JLC_all.csv` + `wireless_headset_adapter_CPL_JLC_all.csv` | 118 parts: every fitted part with an LCSC number, including BT1 on the back (through-hole) | J1 only (no LCSC part) |
+
+In the all-parts option, each of the 29 Extended lines adds JLC's setup fee. On 2026-12-13 these had no JLC stock: BT1, D1, D2, J3, SW2–SW6 and U1 (MDBT53V); U5 (CH340C) was unknown. Either source them through JLC's global sourcing, send your own, or tell JLC not to place them and solder them yourself. Both CPLs use KiCad's rotations: in JLC's placement preview check D3 (basic), or every IC, LED, connector and BT1's polarity (all).
 
 ## Blocks
 | Block | Parts | Notes |

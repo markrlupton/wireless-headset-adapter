@@ -9,7 +9,8 @@ Writes under fab/:
                                   no X2 or netlist attributes, soldermask subtracted from silk; drills in mm, decimal,
                                   PTH and NPTH in separate files, J2's slots in alternate drill mode, Gerber X2 map
   <proj>_gerbers.zip              the gerbers/ folder, zipped for upload
-  <proj>_CPL_JLC.csv              placement for the parts on <proj>_BOM_JLC.csv (the Basic parts JLC fits)
+  <proj>_CPL_JLC_basic.csv        placement for the parts on <proj>_BOM_JLC_basic.csv (JLC fits the Basic parts only)
+  <proj>_CPL_JLC_all.csv          placement for the parts on <proj>_BOM_JLC_all.csv (JLC fits every part it can source)
   <proj>_assembly_top.pdf         fab layer: outlines, pads and refs at 1.8:1 (fits A4), for hand-soldering
   <proj>_assembly_bottom.pdf      the same for the back, mirrored (seen from the back)
 
@@ -30,8 +31,8 @@ LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,
 # 0.2 mm vias in the QFN thermal pads (those pads are solid to GND anyway)
 ALLOWED = {"silk_edge_clearance", "silk_overlap", "silk_over_copper", "starved_thermal"}
 # JLC's library footprints sometimes sit at a different rotation from KiCad's. Add a footprint here (degrees added
-# to KiCad's rotation) only after JLC's placement preview shows it wrong. None needed so far: R/C have no
-# orientation, and D3 (LED) is the only polarized JLC part.
+# to KiCad's rotation, keyed by footprint name) only after JLC's placement preview shows it wrong. None confirmed yet.
+# In the basic set only D3 (LED) has a polarity; in the all set every IC, LED, connector and BT1 needs a look.
 ROT_FIX = {}
 
 
@@ -72,25 +73,29 @@ with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(f"{GER}/{f}", f)
 print(f"gerbers: {len(files)} files -> {os.path.relpath(zpath, ROOT)}")
 
-# --- CPL for the JLC-placed parts ---
-jlc = []
-for row in csv.DictReader(open(f"{FAB}/{PROJ}_BOM_JLC.csv")):
-    jlc += [d.strip() for d in row["Designator"].split(",")]
+# --- CPLs, one per JLC BOM (basic: Basic parts only; all: every part with an LCSC number) ---
 run("pcb", "export", "pos", "-o", f"{tmp}/pos.csv", "--format", "csv", "--units", "mm", "--side", "both", PCB)
 pos = {r["Ref"]: r for r in csv.DictReader(open(f"{tmp}/pos.csv"))}
-missing = [d for d in jlc if d not in pos]
-if missing:
-    sys.exit(f"JLC BOM parts not on the board: {missing}")
-cpl = f"{FAB}/{PROJ}_CPL_JLC.csv"
-with open(cpl, "w", newline="") as fh:
-    w = csv.writer(fh)
-    w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
-    for d in sorted(jlc, key=lambda s: (s.rstrip("0123456789"), int(s[len(s.rstrip("0123456789")):]))):
-        p = pos[d]
-        rot = (float(p["Rot"]) + ROT_FIX.get(p["Package"], 0)) % 360
-        w.writerow([d, f'{float(p["PosX"]):.4f}mm', f'{float(p["PosY"]):.4f}mm',
-                    "Top" if p["Side"] == "top" else "Bottom", f"{rot:g}"])
-print(f"CPL: {len(jlc)} parts -> {os.path.relpath(cpl, ROOT)}")
+def refkey(s): return (s.rstrip("0123456789"), int(s[len(s.rstrip("0123456789")):]))
+for name in ("basic", "all"):
+    refs = []
+    for row in csv.DictReader(open(f"{FAB}/{PROJ}_BOM_JLC_{name}.csv")):
+        refs += [d.strip() for d in row["Designator"].split(",")]
+    missing = [d for d in refs if d not in pos]
+    if missing:
+        sys.exit(f"JLC {name} BOM parts not on the board: {missing}")
+    cpl = f"{FAB}/{PROJ}_CPL_JLC_{name}.csv"
+    with open(cpl, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for d in sorted(refs, key=refkey):
+            p = pos[d]
+            rot = (float(p["Rot"]) + ROT_FIX.get(p["Package"], 0)) % 360
+            w.writerow([d, f'{float(p["PosX"]):.4f}mm', f'{float(p["PosY"]):.4f}mm',
+                        "Top" if p["Side"] == "top" else "Bottom", f"{rot:g}"])
+    back = [d for d in refs if pos[d]["Side"] != "top"]
+    print(f"CPL {name}: {len(refs)} parts" + (f" ({', '.join(back)} on the back)" if back else "") +
+          f" -> {os.path.relpath(cpl, ROOT)}")
 
 # --- assembly drawings for hand-soldering ---
 for side, layer, extra in (("top", "F.Fab", []), ("bottom", "B.Fab", ["--mirror"])):

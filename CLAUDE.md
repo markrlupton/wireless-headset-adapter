@@ -17,7 +17,7 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
   (including the antenna keep-out zone).
 - After regenerating, export the netlist and check that every pin matches `fab/expected_nets.json`, then run ERC.
 - Assembly split (Rev 0.1 prototype): JLC places **Basic** library parts only; the owner hand-solders every Extended
-  part plus J1 (status in `scripts/sourcing.py` JLC dict). The JLC BOM holds the Basic lines; the DigiKey/Mouser/Newark
+  part plus J1 (status in `scripts/sourcing.py` JLC dict). `*_BOM_JLC_basic.csv` holds the Basic lines; the DigiKey/Mouser/Newark
   BOMs hold the hand-solder lines. U1 comes from Amazon/DigiKey.
 - Parts: 0805/0603 preferred (0402 only if needed), every part on the JLC BOM (the owner marks hand-solder parts DNP),
   parts with easy alternates, no THAT Corp parts.
@@ -60,7 +60,9 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
    expected_nets.json (405/405).
 5. Fab outputs done 2026-12-14: `scripts/fab.py` (plain python3, kicad-cli only) gates on DRC, then writes
    `fab/gerbers/` + `*_gerbers.zip` (JLC's KiCad settings: Protel ext, no X2, mask subtracted from silk; Excellon mm,
-   PTH/NPTH split, alternate mode for J2's slots), `*_CPL_JLC.csv` for the JLC BOM parts, and top/bottom assembly PDFs.
+   PTH/NPTH split, alternate mode for J2's slots), a CPL per JLC BOM (`*_CPL_JLC_basic.csv`,
+   `*_CPL_JLC_all.csv`), and top/bottom assembly PDFs. gen.py writes two JLC BOMs: basic (Basic parts only, the plan
+   above) and all (every fitted part with an LCSC number; J1 stays hand-soldered), so the owner can pick at order time.
    Absolute origin throughout. Re-run it after any board change, including hand edits (it doesn't rebuild the board).
    BT1 pins drilled 2.0 mm (KiCad's 1.57 mm stock drill equals the flat pin's diagonal).
    Still open: silk cleanup and the 6 starved-thermal notes on the QFN thermal vias (hand-review in KiCad).
