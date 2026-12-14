@@ -73,7 +73,9 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
    beside its own part, clear of pads, holes, other silk and part bodies, and never where it could be read as a
    look-alike neighbour's (two-pad parts all look alike; ICs, buttons and connectors don't). Buttons and test points
    show their function (PTT, VOL+, TX, BAT+ ...); connectors, LEDs and SW1 get function labels; J3/BT1 get +/- marks;
-   BT1 gets the 65-68 mm cell note; title and rev on the front. Labels are footprint fields named "Silk ...".
+   BT1 gets the 65-68 mm cell note; title and rev on the front. The owner's pointer silhouette
+   (`lib/art/pointer_dog.json`, traced from their photo, from preamp-bench) goes on the front of both boards via
+   `scripts/silk_art.py`: largest size that fits clear of parts near the title, a filled polygon in group "Pointer dog". Labels are footprint fields named "Silk ...".
    19 references in the densest clusters have no unambiguous spot and are left off the silk (they stay on the
    assembly PDFs); the script lists them. DRC silk notes went from 219 to 2: the pin-1 triangles of U6 and U11
    touch the pad of the cap anchored beside them (C36, C45). The fab export trims them, and moving them would

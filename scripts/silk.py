@@ -224,6 +224,22 @@ for t in b.GetTracks():
         for s in ("F", "B"): SIDES[s].vias.add(rect_of(t.GetBoundingBox()))
 
 
+# ---------------------------------------------------------------- the owner's pointer, on the front
+# Placed before the labels, in the biggest open spot near the title, kept DOG_CLR from every part so the labels
+# still fit beside their parts; the labels then treat it as silk.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import silk_art
+DOG_WIDTHS = (24, 22, 20, 18, 16, 14, 12, 10)
+DOG_CLR = 1.4
+def grid_rects(g): return list({id(it): it[0] for k in g.d.values() for it in k}.values())
+FRONT = SIDES["F"]
+dog = silk_art.place(b, FS, TEXT_AREA,
+                     [grow(r, DOG_CLR) for r in grid_rects(FRONT.bodies)] + grid_rects(FRONT.pads)
+                     + grid_rects(FRONT.holes) + grid_rects(FRONT.silk),
+                     grid_rects(FRONT.vias), TITLE_AT, DOG_WIDTHS)
+if dog:
+    for r in dog[1]: FRONT.silk.add(grow(r, SILK_GAP), "dog")
+
 # ---------------------------------------------------------------- labels
 class Label:
     def __init__(s, text, obj, sd, ref, anchor, kind, maxd=2.5, angles=(0, 90), inside_ok=False, pref=None,
@@ -412,5 +428,6 @@ for d in OLD_TITLE: drop(b, d)
 pcbnew.SaveBoard(PCB, b)
 print(f"silk: {len(labels)} labels, outlines cut at {cut_pad} pad crossings and {cut_edge} edge crossings, "
       f"{len(dropped)} shapes dropped past the edge ({', '.join(sorted(set(dropped))) or '-'})")
+print(f"  pointer: {dog[0]} mm wide" if dog else "  pointer: no room on the front")
 print(f"  {len(hidden)} left off the silk (no spot that is clear and unambiguous; all are on the assembly drawings): "
       f"{', '.join(sorted(hidden)) or 'none'}")

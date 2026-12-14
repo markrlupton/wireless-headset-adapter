@@ -29,8 +29,9 @@ route.py is the adapter's with three additions. It pre-routes each radio's DCC s
 track. Afterwards, `_dedupe.py` removes the duplicate and zero-length segments and the stray one-layer vias that
 Freerouting's repeated rounds leave behind. **Once the .kicad_pcb is hand-edited, stop running pcb.py and route.py.**
 silk.py and fab.py are the adapter's with this board's labels and project name. silk.py only touches silk (stop
-running it once the silk is hand-tuned). It leaves 31 references off, mostly the series resistors under the Teensy,
-which can't be seen once the Teensy is fitted; they're all on the assembly PDFs. fab.py gates on DRC and writes
+running it once the silk is hand-tuned). It leaves 30 references off, mostly the series resistors under the Teensy,
+which can't be seen once the Teensy is fitted; they're all on the assembly PDFs. The pointer silhouette goes on the
+front left of the Teensy, 24 mm wide (`../scripts/silk_art.py`, shared with the adapter). fab.py gates on DRC and writes
 `fab/gerbers/`, `fab/racelink_testhub_gerbers.zip`, a CPL for each JLC BOM (basic: 46 parts, all: 61) and top/bottom
 assembly PDFs. Re-run fab.py after any board change, including hand edits.
 
