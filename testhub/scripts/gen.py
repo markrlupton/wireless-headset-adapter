@@ -39,7 +39,8 @@ for k in [k for k in LIB if k in {"VBUS", "VBAT", "VSYS", "+3V3D", "+3V3A", "+3V
 g["UP"].clear(); g["UP"].update(UP)
 for n in sorted(UP): def_power(n, "up")
 
-FP.update({"TEENSY41": "testhub:Teensy41_Socket", "HDR1x8": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"})
+FP.update({"TEENSY41": "testhub:Teensy41_Socket", "HDR1x8": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
+           "HDR1x4": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"})
 
 # ---- Teensy 4.1 symbol + socket footprint. Edge pins, USB at top:
 #   left  column top->bottom: GND 0..12 3V3 24..32      right column top->bottom: VIN GND 3V3 23..13 GND 41..33
@@ -54,6 +55,7 @@ def_ic("Teensy4.1", width=22.86, refp="A",
        left=[(str(i + 1), tname(TL[i]), pwi if TL[i] in ("GND", "3V3") else bi) for i in range(24)],
        right=[(str(48 - i), tname(TR[i]), pwi if TR[i] in ("GND", "VIN") else (pwo if TR[i] == "3V3" else bi)) for i in range(24)])
 def_ic("Header_1x8", width=10.16, refp="J", left=[(str(i), str(i), pa) for i in range(1, 9)], right=[])
+def_ic("PDM_Header_1x4", width=10.16, refp="J", left=[("1", "3V3", pa), ("2", "CLK", pa), ("3", "DAT", pa), ("4", "GND", pa)], right=[])
 
 def teensy_fp():
     pads = []
@@ -107,7 +109,7 @@ for X, x0, dx in (("A", 180.34, 0), ("B", 180.34, 1)):
         "2": f"{X}_SWDIO", "3": f"{X}_SWCLK", "4": f"{X}_nRESET", "1": "GND", "18": "GND", "27": "GND", "39": "GND",
         "23": f"{X}_XL1", "24": f"{X}_XL2", "22": None, "21": None, "30": None, "28": None,
         "17": f"{X}_SDIN", "15": f"{X}_SDOUT", "13": f"{X}_LRCK", "11": f"{X}_SCK", "9": f"{X}_MCK_N", "16": f"{X}_SYNC",
-        "14": f"{X}_PTT", "12": f"{X}_BOOT", "10": None, "8": None, "6": None,
+        "14": f"{X}_PTT", "12": f"{X}_BOOT", "10": f"{X}_PDM_CLK_N", "8": f"{X}_PDM_DAT", "6": None,
         "7": f"{X}_TX", "5": f"{X}_RX", "38": f"{X}_LED1", "20": None, "19": None,
         "36": f"{X}_LED2", "34": None, "32": None},
         mpn="Raytac MDBT53V-1M (nRF5340, chip antenna)", lcsc="C6300378",
@@ -119,6 +121,12 @@ for X, x0, dx in (("A", 180.34, 0), ("B", 180.34, 1)):
         "1": rail, "2": f"{X}_SWDIO", "3": "GND", "4": f"{X}_SWCLK", "5": "GND", "6": None, "7": None, "8": None,
         "9": "GND", "10": f"{X}_nRESET"},
         mpn="Samtec FTSH-105-01-L-DV-K", lcsc="C5155080", note="nRF5340 DK Debug out / J-Link")
+    # PDM mic breakout: nRF5340 PDM on P0.16 (CLK) / P0.17 (DIN); powered from this radio's rail so the mic
+    # power-cycles with it. 1x4 2.54 mm: 3V3, CLK, DAT, GND (fits a common PDM mic breakout).
+    add(f"J{4 + dx}", "PDM_Header_1x4", f"PDM {X}", FP["HDR1x4"], x0 + 157.48, gy + 124.46, {
+        "1": rail, "2": f"{X}_PDM_CLK", "3": f"{X}_PDM_DAT", "4": "GND"},
+        mpn="XFCN PZ254V-11-04P (1x4 2.54 mm male header)", lcsc="C2691448",
+        note=f"PDM mic for radio {X}: CLK = P0.16 (through 33R), DAT = P0.17. The mic's L/R select is on the mic board")
     n = 10 * dx
     T = f"T{X}"
     groups.append((f"RADIO {X} SUPPORT  (decoupling, DC/DC, 32k xtal, LEDs)", x0 + 76.2, gy, 7, [
@@ -152,6 +160,7 @@ for X, x0, dx in (("A", 180.34, 0), ("B", 180.34, 1)):
         (f"R{32 + 5 * dx}", "R", "1k", "R0603", f"{X}_BOOT_T", f"{X}_BOOT", R0603, "C21190", "Low at reset = MCUboot recovery"),
         (f"R{33 + 5 * dx}", "R", "1k", "R0603", f"{X}_PTT_T", f"{X}_PTT", R0603, "C21190", "Simulated PTT"),
         (f"R{34 + 5 * dx}", "R", "1k", "R0603", f"{X}_SYNC", f"{X}_SYNC_T", R0603, "C21190", "Latency marker, either direction"),
+        (f"R{35 + 5 * dx}", "R", "33", "R0603", f"{X}_PDM_CLK_N", f"{X}_PDM_CLK", R0603, "C23140", "PDM clock source termination"),
     ]))
 
 add("J3", "Header_1x8", "EXPANSION", FP["HDR1x8"], 33.02, 233.68, {

@@ -8,7 +8,7 @@ intercom over **Ethernet** (PJRC MagJack kit on the Teensy's own 6-pin PHY heade
 The schematic is generated: edit `scripts/gen.py` and run `python3 testhub/scripts/gen.py testhub` from the repo root.
 gen.py reuses the adapter's symbol code (`../scripts/gen.py`, up to its design-data section) and `../scripts/sourcing.py`,
 and the MDBT53V footprint comes from `../lib/adapter.pretty`. After regenerating, export the netlist and check it
-against `fab/expected_nets.json`, then run ERC. 2026-12-14: 0 ERC violations, 236/236 pins match.
+against `fab/expected_nets.json`, then run ERC. 2026-12-14: 0 ERC violations, 252/252 pins match (with the PDM headers).
 
 ## Board (started 2026-12-14)
 100 x 70 mm, 4 layers (In1 solid GND plane). The Teensy is socketed in the middle with its USB on the top edge.
@@ -36,7 +36,7 @@ front left of the Teensy, 24 mm wide (`../scripts/silk_art.py`, shared with the 
 assembly PDFs. Re-run fab.py after any board change, including hand edits.
 
 DRC 2026-12-14: 0 unconnected; no clearance, width or dangling-track errors; board pads match expected_nets.json
-(236/236). The only DRC item is one starved thermal on a Teensy GND socket pin (A1 pad 34), which the
+(252/252). The only DRC item is one starved thermal on a Teensy GND socket pin (A1 pad 34), which the
 In1 GND plane connects anyway; fab.py accepts it.
 
 DC/DC (2026-12-14): pcb.py places each radio's inductors and DECR/DECD caps before its supply caps. Every
@@ -60,6 +60,11 @@ the pours and stitching vias make them, and DRC confirms.
 | PTT (simulated button) | 28 | 38 | P0.14 | 1k |
 | SYNC (latency marker) | 29 | 39 | P0.13 | 1k |
 | LDO enable (100k pull-up, radio on by default) | 30 | 40 | — | — |
+
+Each radio also has a PDM mic header, J4 (radio A) and J5 (radio B): a 1x4 2.54 mm header with 3V3 (that radio's
+own rail, so the mic power-cycles with it), CLK, DAT and GND, in the pin order of common PDM mic breakouts. CLK is
+nRF5340 P0.16 through a 33R (R35 / R40), DAT is P0.17. The Teensy isn't connected to them. Set the mic's L/R select
+on the mic board, and configure the nRF5340 PDM peripheral on P0.16 / P0.17.
 
 On each radio, LEDs sit on P0.31 (green, status) and P1.11 (red, link), and each radio has its own 10-pin Cortex SWD
 header (J1, J2). The I2S and UART pins match the adapter, so adapter firmware runs here with a board overlay.

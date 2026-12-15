@@ -100,6 +100,7 @@ FIXED = {
     "J1": (24.0, 10.0, 0), "J2": (W - 24.0, 10.0, 0),      # SWD headers, near the top so a cable can leave upward
     "U2": (24.0, 60.0, 0), "U4": (W - 24.0, 60.0, 0),      # LDOs, near the bottom
     "J3": (66.5, 42.0, 0),                                  # expansion header, beside the Teensy's lower right
+    "J4": (33.0, 16.0, 0), "J5": (W - 33.0, 16.0, 0),      # PDM mic headers (3V3, CLK, DAT, GND), below the SWD headers
 }
 for ref, (x, y, r) in FIXED.items(): place(ref, x, y, r)
 PLACED = set(FIXED) | {"A1"}
@@ -163,8 +164,8 @@ def _refs(spec):
         else: out.append(part)
     return out
 BLOCK = {r: b for b, spec in {
-    "A":      "D1-D2 R1-R2 JP1 TP1-TP2",
-    "B":      "D3-D4 R11-R12 JP2 TP3-TP4",
+    "A":      "D1-D2 R1-R2 R35 JP1 TP1-TP2",
+    "B":      "D3-D4 R11-R12 R40 JP2 TP3-TP4",
     "SER":    "R4-R10 R31-R34 R14-R20 R36-R39",   # Teensy <-> radio series resistors, under the Teensy
     "HUB":    "C21-C22 R21-R22",
 }.items() for r in _refs(spec)}

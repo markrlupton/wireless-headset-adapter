@@ -54,6 +54,8 @@ EXTRA = {
     "J1": [("Silk label", "SWD A", None)],
     "J2": [("Silk label", "SWD B", None)],
     "J3": [("Silk label", "EXP", None), ("Silk 1", "3V3", "1"), ("Silk 8", "GND", "8")],
+    "J4": [("Silk label", "PDM A", None), ("Silk 1", "3V3", "1"), ("Silk 2", "CLK", "2"), ("Silk 3", "DAT", "3"), ("Silk 4", "GND", "4")],
+    "J5": [("Silk label", "PDM B", None), ("Silk 1", "3V3", "1"), ("Silk 2", "CLK", "2"), ("Silk 3", "DAT", "3"), ("Silk 4", "GND", "4")],
     "A1": [("Silk label", "TEENSY 4.1", None)],
     "D1": [("Silk label", "STAT", None)], "D2": [("Silk label", "LINK", None)],
     "D3": [("Silk label", "STAT", None)], "D4": [("Silk label", "LINK", None)],
