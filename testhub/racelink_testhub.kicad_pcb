@@ -14588,8 +14588,8 @@
 		(layer "Edge.Cuts")
 		(uuid "6ae6ac33-e387-4aea-b598-293ee5a792e1")
 	)
-	(gr_text "RaceLink test hub  Rev 0.1"
-		(at 127.95 152.75 0)
+	(gr_text "Headset test hub  Rev 0.1"
+		(at 128 152.8 0)
 		(layer "F.SilkS")
 		(uuid "78f44ee0-11b6-445c-955b-094ea78dabb5")
 		(effects
