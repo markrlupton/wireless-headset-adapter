@@ -4,19 +4,19 @@ Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN 
 13,"C2,C7,C8,C9,C12,C14,C16,C28,C43,C44,C46,C49,C50",100nF,0603 X7R,C_0603_1608Metric,C14663,CC0603KRX7R9BB104,YAGEO,CC0603KRX7R9BB104,Basic,37328618,JLC,fit,AVDD pin 24; DVDD pin 29; IOVDD pin 6; LDOIN pin 26; Module VDD/VDDH; SAADC charge reservoir; U10 V+ pin 2; U10 V- pin 4; U11 VAUX (required for stability); U3 V+; U5 V3; U5 VCC; Unused IN1_R/IN2_L
 13,"C3,C4,C11,C13,C17,C18,C29,C30,C31,C37,C38,C41,C42",1uF,0603 X5R 50V,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Samsung Electro-Mechanics,CL10A105KB8NNNC,Basic,15016569,JLC,fit,"AVDD pin 24; DC/DC digital, Raytac ref 8.1.2 (C26); DC/DC main, Raytac ref 8.1.2 (C27); DVDD pin 29; Input coupling, 16 Hz with R18; Input coupling, 16 Hz with R19; To MICPGA-L (+); To MICPGA-L (-); U3 V+; U7 IN; U7 OUT; U9 IN; U9 OUT"
 4,"C19,C20,C24,C25",100pF,0603 C0G,C_0603_1608Metric,C14858,CL10C101JB8NNNC,Samsung Electro-Mechanics,CL10C101JB8NNNC,Basic,5785673,JLC,fit,RF to GND; Rolloff ~160 kHz
-1,C21,470pF,0603 C0G,C_0603_1608Metric,C27694,CL10C471JB8NNNC,Samsung Electro-Mechanics,CL10C471JB8NNNC,Extended,5255,hand,fit,Differential RF
+1,C21,470pF,0603 C0G,C_0603_1608Metric,C106211,CC0603JRNPO9BN471,YAGEO,CC0603JRNPO9BN471,Extended,398198,hand,fit,Differential RF
 2,"C22,C23",4.7uF,0805 X5R 25V (film better),C_0805_2012Metric,C1779,CL21A475KAQNNNE,Samsung Electro-Mechanics,CL21A475KAQNNNE,Basic,2019487,JLC,fit,Input coupling
 1,C26,22uF,0805 X5R 10V,C_0805_2012Metric,C45783,CL21A226MAQNNNE,Samsung Electro-Mechanics,CL21A226MAQNNNE,Basic,4178855,JLC,fit,DC gain = 1
 2,"C32,C33",1uF,0603 X5R 50V,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Samsung Electro-Mechanics,CL10A105KB8NNNC,Basic,15016569,,DNP,DNP - fit to test mic straight into codec
 1,C34,4.7uF,0805 X5R 25V,C_0805_2012Metric,C1779,CL21A475KAQNNNE,Samsung Electro-Mechanics,CL21A475KAQNNNE,Basic,2019487,JLC,fit,U6 IN
 1,D1,GREEN,KENTO KT-0603YG 0603 yellow-green LED (Vf 2.0-2.2V),LED_0603_1608Metric,C2289,KT-0603YG,Lite-On,LTST-C191KGKT,Extended,81568,hand,fit,Status. Low-Vf green: ~1.2 mA from 3.3V through 1k
-1,D2,AMBER,0603 amber/yellow LED,LED_0603_1608Metric,C72038,19-213/Y2C-CQ2R2L/3T(CY),Lite-On,LTST-C191KSKT,Extended,0,hand,fit,Radio link
+1,D2,AMBER,KENTO KT-0603Y 0603 yellow LED,LED_0603_1608Metric,C2287,KT-0603Y,Lite-On,LTST-C191KSKT,Extended,96612,hand,fit,Radio link
 1,D3,RED,0603 red LED,LED_0603_1608Metric,C2286,KT-0603R,Lite-On,LTST-C191KRKT,Basic,10114786,JLC,fit,"Charging (hardware, works with MCU off)"
 4,"D4,D5,D6,D7",ESD 5V,"Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523",D_SOD-523,C97640,"PESD5V0S1BB,115",Nexperia,"PESD5V0S1BB,115",Extended,22382,hand,fit,At jack
 3,"FB1,FB2,FB3",600R,Murata BLM18KG601SN1D 600R@100MHz,L_0603_1608Metric,C85833,BLM18KG601SN1D,Murata Electronics,BLM18KG601SN1D,Extended,1449327,hand,fit,"RF filter; Splits +3V3A (codec analog, preamp) off +3V3D"
 1,J1,HEADSET (TA5M),Switchcraft TRAPC5MX,Switchcraft_TRAPC5MX,not at LCSC,,Switchcraft,TRAPC5MX,,,hand,fit,"Not at LCSC - hand-solder, buy from DigiKey/Mouser/Newark. Same jack and pinout as intercom_pcb J1-J4 (1 MIC+, 2 MIC-, 3 GND, 4 L, 5 R)"
 1,J2,USB-C,HRO TYPE-C-31-M-12,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,TYPE-C-31-M-12,Korean Hroparts Elec,TYPE-C-31-M-12,Extended,189092,hand,fit,
-1,J3,BATTERY 1S Li-ion,JST S2B-PH-SM4-TB,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,C295747,S2B-PH-SM4-TB(LF)(SN),JST,S2B-PH-SM4-TB(LF)(SN),Extended,0,hand,fit,Use a protected cell. Check pack polarity - JST-PH packs are not standardized
+1,J3,BATTERY 1S Li-ion,XYECONN XY-S2B-PH-SM4-TB (JST S2B-PH-SM4-TB clone),JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,C54582899,XY-S2B-PH-SM4-TB,JST,S2B-PH-SM4-TB(LF)(SN),Extended,1591,hand,fit,Use a protected cell. Check pack polarity - JST-PH packs are not standardized
 1,J4,SWD Tag-Connect,"Tag-Connect TC2030-CTX-NL (cable, no part on board)",Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,no part,,,,,,,fit,Footprint only - not on BOM
 1,J5,SWD 10-pin 1.27mm,Samtec FTSH-105-01-L-DV-K,PinHeader_2x05_P1.27mm_Vertical_SMD,C5155080,FTSH-105-01-L-DV-K,Samtec,FTSH-105-01-L-DV-K,Extended,5464,hand,fit,Plugs straight into nRF5340 DK 'Debug out' / J-Link 10-pin cable
 1,J6,PDM MIC,XFCN PZ254V-11-04P,PinHeader_1x04_P2.54mm_Vertical,C492403,PZ254V-11-04P,Sullins Connector Solutions,PRPC004SAAN-RC,Extended,unknown,hand,fit,"nRF5340 PDM: CLK = P0.05 (via R41), DATA = P0.02 (NFC pin: set UICR NFCPINS to GPIO). One mic: tie its L/R select to GND or 3V3; two mics share CLK and DATA, one select to each"
@@ -41,11 +41,11 @@ Qty,Designator,Value,Description / MPN,Footprint,LCSC,LCSC MPN,Manufacturer,MPN 
 1,R37,300k,0603 1% thick film,R_0603_1608Metric,C23024,0603WAF3003T5E,YAGEO,RC0603FR-07300KL,Basic,52032,JLC,fit,VPOS = +4.96 V
 1,R39,402k,0603 1% thick film,R_0603_1608Metric,C23048,0603WAF4023T5E,YAGEO,RC0603FR-07402KL,Extended,74,hand,fit,VNEG = -4.98 V
 1,SW1,POWER,C&K PCM12SMTR,SW_SPDT_PCM12,C221841,PCM12SMTR,C&K,PCM12SMTR,Extended,6355,hand,fit,Turns the 3.3V LDOs off; charging still works when off
-1,SW2,PTT,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,Extended,0,hand,fit,Push-to-talk
-1,SW3,BOOT,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,Extended,0,hand,fit,Hold at reset = MCUboot serial recovery
-1,SW4,VOL+,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,Extended,0,hand,fit,
-1,SW5,VOL-,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,Extended,0,hand,fit,
-1,SW6,RESET,E-Switch TL3342F160QG/TR,SW_SPST_TL3342,C2918453,TL3342F160QG/TR,E-Switch,TL3342F160QG/TR,Extended,0,hand,fit,
+1,SW2,PTT,E-Switch TL3342F260QG,SW_SPST_TL3342,C2886894,TL3342F260QG,E-Switch,TL3342F260QG,Extended,3781,hand,fit,Push-to-talk
+1,SW3,BOOT,E-Switch TL3342F260QG,SW_SPST_TL3342,C2886894,TL3342F260QG,E-Switch,TL3342F260QG,Extended,3781,hand,fit,Hold at reset = MCUboot serial recovery
+1,SW4,VOL+,E-Switch TL3342F260QG,SW_SPST_TL3342,C2886894,TL3342F260QG,E-Switch,TL3342F260QG,Extended,3781,hand,fit,
+1,SW5,VOL-,E-Switch TL3342F260QG,SW_SPST_TL3342,C2886894,TL3342F260QG,E-Switch,TL3342F260QG,Extended,3781,hand,fit,
+1,SW6,RESET,E-Switch TL3342F260QG,SW_SPST_TL3342,C2886894,TL3342F260QG,E-Switch,TL3342F260QG,Extended,3781,hand,fit,
 1,TP1,VSYS,,TestPoint_Pad_D1.5mm,no part,,,,,,,fit,
 1,TP2,+3V3D,,TestPoint_Pad_D1.5mm,no part,,,,,,,fit,
 1,TP3,+3V3A,,TestPoint_Pad_D1.5mm,no part,,,,,,,fit,

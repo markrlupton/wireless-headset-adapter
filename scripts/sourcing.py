@@ -14,7 +14,9 @@ LCSC = {
     "C14663":  ("YAGEO", "CC0603KRX7R9BB104", "YAGEO", "CC0603KRX7R9BB104"),                    # 100nF 50V X7R 0603
     "C15849":  ("Samsung", "CL10A105KB8NNNC", "Samsung Electro-Mechanics", "CL10A105KB8NNNC"),   # 1uF 50V X5R 0603
     "C14858":  ("Samsung", "CL10C101JB8NNNC", "Samsung Electro-Mechanics", "CL10C101JB8NNNC"),   # 100pF 50V C0G 0603
-    "C27694":  ("Samsung", "CL10C471JB8NNNC", "Samsung Electro-Mechanics", "CL10C471JB8NNNC"),   # 470pF 50V C0G 0603
+    "C149620": ("YAGEO", "AC0603KRX7R9BB104", "YAGEO", "AC0603KRX7R9BB104"),   # LCSC-order stand-in for C14663
+    "C112307": ("YAGEO", "RC0603FR-072R2L", "YAGEO", "RC0603FR-072R2L"),       # LCSC-order stand-in for C22939
+    "C106211": ("YAGEO", "CC0603JRNPO9BN471", "YAGEO", "CC0603JRNPO9BN471"),   # 470pF 50V C0G 0603 (replaces C27694, 0 LCSC stock 2026-12-14)
     "C1779":   ("Samsung", "CL21A475KAQNNNE", "Samsung Electro-Mechanics", "CL21A475KAQNNNE"),   # 4.7uF 25V X5R 0805
     "C45783":  ("Samsung", "CL21A226MAQNNNE", "Samsung Electro-Mechanics", "CL21A226MAQNNNE"),   # 22uF 25V X5R 0805
     # resistors, 0603 1%
@@ -39,7 +41,7 @@ LCSC = {
     "C85833":  ("Murata", "BLM18KG601SN1D", "Murata Electronics", "BLM18KG601SN1D"),            # 600R@100MHz 0603
     # discretes
     "C72043":  ("Everlight", "19-217/GHC-YR1S2/3T", "Lite-On", "LTST-C191KGKT"),
-    "C72038":  ("Everlight", "19-213/Y2C-CQ2R2L/3T(CY)", "Lite-On", "LTST-C191KSKT"),
+    "C2287":   ("Hubei KENTO", "KT-0603Y", "Lite-On", "LTST-C191KSKT"),   # yellow 590 nm (replaces C72038, 0 LCSC stock 2026-12-14)
     "C2286":   ("Hubei KENTO", "KT-0603R", "Lite-On", "LTST-C191KRKT"),
     "C2289":   ("Hubei KENTO", "KT-0603YG", "Lite-On", "LTST-C191KGKT"),   # yellow-green 570 nm, Vf ~2.0 V (replaces C72043, 0 stock)
     "C97640":  ("Nexperia", "PESD5V0S1BB,115", "Nexperia", "PESD5V0S1BB,115"),
@@ -54,10 +56,10 @@ LCSC = {
     "C80670":  ("TI", "LP5907MFX-3.3/NOPB", "Texas Instruments", "LP5907MFX-3.3/NOPB"),
     # electromechanical
     "C165948": ("HRO", "TYPE-C-31-M-12", "Korean Hroparts Elec", "TYPE-C-31-M-12"),
-    "C295747": ("JST", "S2B-PH-SM4-TB(LF)(SN)", "JST", "S2B-PH-SM4-TB(LF)(SN)"),
+    "C54582899": ("XYECONN", "XY-S2B-PH-SM4-TB", "JST", "S2B-PH-SM4-TB(LF)(SN)"),   # JST PH clone (replaces C295747, 0 LCSC stock 2026-12-14)
     "C5155080": ("Samtec", "FTSH-105-01-L-DV-K", "Samtec", "FTSH-105-01-L-DV-K"),
     "C221841": ("C&K", "PCM12SMTR", "C&K", "PCM12SMTR"),
-    "C2918453": ("E-Switch", "TL3342F160QG/TR", "E-Switch", "TL3342F160QG/TR"),
+    "C2886894": ("E-Switch", "TL3342F260QG", "E-Switch", "TL3342F260QG"),   # 2.6 N (replaces F160QG/TR C2918453, 0 LCSC stock 2026-12-14)
 }
 
 # headphone amp and its +-5 V converter
@@ -82,15 +84,22 @@ DIST = {
     "MDBT53V-1M": {"digikey": "3271-MDBT53V-1M-ND"},   # DigiKey marketplace (ships from Raytac, ~14 days)
 }
 
+# LCSC parts order only: JLC Basic parts that JLC stocks (and places) but LCSC's own shelf is out of.
+# The JLC BOMs keep the Basic part; the LCSC order BOM buys this equivalent instead (checked 2026-12-14).
+LCSC_ORDER_SUB = {
+    "C14663": "C149620",   # 100nF 50V X7R 0603: YAGEO CC -> AC (automotive grade of the same part)
+    "C22939": "C112307",   # 2.2R 1% 0603: UNI-ROYAL -> YAGEO RC0603FR-072R2L (the global MPN already used)
+}
+
 # Not stocked by DigiKey / Mouser / Newark: buy these few from LCSC even for a western order.
 LCSC_ONLY = {"CH340C", "TYPE-C-31-M-12"}
 
 # JLCPCB assembly library status and stock, read from jlcpcb.com/partdetail/<C#> on 2026-12-13.
 # Extended parts cost a per-order setup fee each; stock is a snapshot (None = page showed none).
-JLC_DATE = "2026-12-13"
+JLC_DATE = "2026-12-13"  # replacement parts added 2026-12-14 with that day's JLC stock
 JLC = {
     "C15850": ("Basic", 9368336), "C14663": ("Basic", 37328618), "C15849": ("Basic", 15016569),
-    "C14858": ("Basic", 5785673), "C27694": ("Extended", 5255),
+    "C14858": ("Basic", 5785673), "C106211": ("Extended", 398198),
     "C1779": ("Basic", 2019487), "C45783": ("Basic", 4178855),
     "C23162": ("Basic", 18560519), "C22935": ("Basic", 5751413), "C21190": ("Basic", 34953587),
     "C4190": ("Basic", 5431220), "C25803": ("Basic", 18242331), "C23140": ("Basic", 3857253),
@@ -98,13 +107,13 @@ JLC = {
     "C22919": ("Extended", 79347), "C4177": ("Basic", 525491), "C22843": ("Basic", 2850009),
     "C23186": ("Basic", 14016781),
     "C713281": ("Extended", 7589), "C85833": ("Extended", 1449327),
-    "C72043": ("Extended", 0), "C72038": ("Extended", 0), "C2286": ("Basic", 10114786), "C2289": ("Extended", 81568),
+    "C72043": ("Extended", 0), "C2287": ("Extended", 96612), "C2286": ("Basic", 10114786), "C2289": ("Extended", 81568),
     "C97640": ("Extended", 22382), "C409342": ("Extended", 8705),
     "C6300378": ("Extended", 0), "C24109": ("Extended", 404), "C130011": ("Extended", 8328),
     "C7519": ("Extended", 4505), "C84681": ("Extended", None), "C140288": ("Extended", 5400),
     "C80670": ("Extended", 40176),
-    "C165948": ("Extended", 189092), "C295747": ("Extended", 0), "C5155080": ("Extended", 5464),
-    "C221841": ("Extended", 6355), "C2918453": ("Extended", 0),
+    "C165948": ("Extended", 189092), "C54582899": ("Extended", 1591), "C5155080": ("Extended", 5464),
+    "C221841": ("Extended", 6355), "C2886894": ("Extended", 3781),
     "C22967": ("Basic", 543223), "C23024": ("Basic", 52032), "C23048": ("Extended", 74),
     "C2876559": ("Extended", 2726), "C57950": ("Extended", 6383), "C79317": ("Extended", 5726),
     "C5339083": ("Extended", 0),

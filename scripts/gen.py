@@ -282,7 +282,7 @@ add("U9", "LP5907-3.3", "LP5907MFX-3.3/NOPB", FP["SOT235"], 490.22, 299.72, {
     "1": "VBUS", "3": "VBUS", "2": "GND", "5": "+3V3U", "4": None},
     mpn="LP5907MFX-3.3/NOPB", lcsc="C80670", note="+3V3U: CH340C only (USB-powered)")
 add("J3", "Battery_JST_PH2", "BATTERY 1S Li-ion", FP["JST2"], 563.88, 299.72, {"1": "VBAT", "2": "GND"},
-    mpn="JST S2B-PH-SM4-TB", lcsc="C295747", note="Use a protected cell. Check pack polarity - JST-PH packs are not standardized")
+    mpn="XYECONN XY-S2B-PH-SM4-TB (JST S2B-PH-SM4-TB clone)", lcsc="C54582899", note="Use a protected cell. Check pack polarity - JST-PH packs are not standardized")
 add("BT1", "Battery_18650_Holder", "18650 holder", FP["BH18650"], 530.86, 299.72, {"1": "VBAT", "2": "GND"},
     mpn="MPD BH-18650-PC", lcsc="C5339083",
     note="On the back of the board, cell under the PCB. Use a protected button-top 18650, 65-68 mm long (MPD's limit; many protected cells are 69-70 mm and won't fit). In parallel with J3 / TP4-TP5: fit only one battery")
@@ -338,15 +338,15 @@ groups = [
     ("R41", "R", "33", "R0603", "PDM_CLK_MCU", "PDM_CLK", R0603, "C23140", "PDM clock series R, near U1 (goes off-board on J6)"),
   ]),
   ("USER I/O  (buttons to GND, internal pull-ups; LEDs)", 15.24, 200.66, 7, [
-    ("SW2", "Button", "PTT", "BTN", "BTN_PTT", "GND", "E-Switch TL3342F160QG/TR", "C2918453", "Push-to-talk"),
-    ("SW3", "Button", "BOOT", "BTN", "BTN_BOOT", "GND", "E-Switch TL3342F160QG/TR", "C2918453", "Hold at reset = MCUboot serial recovery"),
-    ("SW4", "Button", "VOL+", "BTN", "BTN_VOLUP", "GND", "E-Switch TL3342F160QG/TR", "C2918453", ""),
-    ("SW5", "Button", "VOL-", "BTN", "BTN_VOLDN", "GND", "E-Switch TL3342F160QG/TR", "C2918453", ""),
-    ("SW6", "Button", "RESET", "BTN", "nRESET", "GND", "E-Switch TL3342F160QG/TR", "C2918453", ""),
+    ("SW2", "Button", "PTT", "BTN", "BTN_PTT", "GND", "E-Switch TL3342F260QG", "C2886894", "Push-to-talk"),
+    ("SW3", "Button", "BOOT", "BTN", "BTN_BOOT", "GND", "E-Switch TL3342F260QG", "C2886894", "Hold at reset = MCUboot serial recovery"),
+    ("SW4", "Button", "VOL+", "BTN", "BTN_VOLUP", "GND", "E-Switch TL3342F260QG", "C2886894", ""),
+    ("SW5", "Button", "VOL-", "BTN", "BTN_VOLDN", "GND", "E-Switch TL3342F260QG", "C2886894", ""),
+    ("SW6", "Button", "RESET", "BTN", "nRESET", "GND", "E-Switch TL3342F260QG", "C2886894", ""),
     ("R7", "R", "1k", "R0603", "LED_STAT", "LED1_A", R0603, "C21190", ""),
     ("D1", "LED", "GREEN", "LED", "LED1_A", "GND", "KENTO KT-0603YG 0603 yellow-green LED (Vf 2.0-2.2V)", "C2289", "Status. Low-Vf green: ~1.2 mA from 3.3V through 1k"),
     ("R8", "R", "1k", "R0603", "LED_LINK", "LED2_A", R0603, "C21190", ""),
-    ("D2", "LED", "AMBER", "LED", "LED2_A", "GND", "0603 amber/yellow LED", "C72038", "Radio link"),
+    ("D2", "LED", "AMBER", "LED", "LED2_A", "GND", "KENTO KT-0603Y 0603 yellow LED", "C2287", "Radio link"),
     ("R9", "R", "2.2k", "R0603", "VBUS", "LED3_A", R0603, "C4190", ""),
     ("D3", "LED", "RED", "LED", "LED3_A", "CHG_n", "0603 red LED", "C2286", "Charging (hardware, works with MCU off)"),
   ]),
@@ -402,7 +402,7 @@ groups = [
     ("D7", "TVS_Bidir", "ESD 5V", "TVS", "MIC_N_J", "GND", "Nexperia PESD5V0S1BB,115 bidir ESD, SOD-523", "C97640", "At jack"),
     ("C19", "C", "100pF", "C0603", "MIC_P_F", "GND", "0603 C0G", "C14858", "RF to GND"),
     ("C20", "C", "100pF", "C0603", "MIC_N_F", "GND", "0603 C0G", "C14858", "RF to GND"),
-    ("C21", "C", "470pF", "C0603", "MIC_P_F", "MIC_N_F", "0603 C0G", "C27694", "Differential RF"),
+    ("C21", "C", "470pF", "C0603", "MIC_P_F", "MIC_N_F", "0603 C0G", "C106211", "Differential RF"),
     ("C22", "C", "4.7uF", "C0805", "MIC_P_F", "MIC_P_IN", "0805 X5R 25V (film better)", "C1779", "Input coupling"),
     ("C23", "C", "4.7uF", "C0805", "MIC_N_F", "MIC_N_IN", "0805 X5R 25V (film better)", "C1779", "Input coupling"),
     ("R20", "R", "22k", "R0603", "MIC_P_IN", "VCM", R0603, "C31850", "Input bias"),
@@ -660,6 +660,7 @@ for dist, (key, hdr) in DIST_FMT.items():
 lcsc_lines = {}
 for (val, fp, mpn, lcsc, dnp), refs in rows:
     if dnp or no_part(refs) or not lcsc: continue
+    lcsc = sourcing.LCSC_ORDER_SUB.get(lcsc, lcsc)   # LCSC out of a part JLC still stocks
     m = lcsc_lines.setdefault(lcsc, dict(refs=[], desc=set(), fp=fp.split(":")[1]))
     m["refs"] += refs
     # R and C: value and size only (the schematic text gives the minimum spec, not the stocked part's)
