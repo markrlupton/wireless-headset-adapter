@@ -281,7 +281,7 @@ open(f"{OUT}/fp-lib-table", "w").write(
 if not os.path.exists(f"{OUT}/{PROJ}.kicad_pro"):
     open(f"{OUT}/{PROJ}.kicad_pro", "w").write(json.dumps({"meta": {"filename": f"{PROJ}.kicad_pro", "version": 1}}, indent=2))
 
-# ---- BOMs (JLC basic/all + full); hand-solder rules as on the adapter
+# ---- BOMs (JLC basic/all, full, DigiKey/Mouser/Newark); hand-solder rules as on the adapter
 sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))
 import sourcing
 def by_jlc(l): return bool(l) and sourcing.JLC.get(l, ("",))[0] == "Basic"
@@ -304,5 +304,7 @@ with open(f"{OUT}/fab/{PROJ}_BOM_full.csv", "w", newline="") as f:
         notes = sorted({p["note"] for p in PARTS if p["ref"] in refs and p["note"]})
         w.writerow([len(refs), ",".join(sorted(refs, key=refkey)), val, mpn, fp.split(":")[1], lcsc or "not at LCSC",
                     "JLC" if by_jlc(lcsc) else "hand", "; ".join(notes)])
+# Distributor upload BOMs (DigiKey / Mouser / Newark): hand-solder parts, and every fitted part (_all).
+sourcing.write_dist_boms(f"{OUT}/fab/{PROJ}", [(refs, mpn, lcsc, by_jlc(lcsc)) for (val, fp, mpn, lcsc), refs in rows], refkey)
 json.dump({f"{r}.{p}": n for (r, p), n in EXPECT.items()}, open(f"{OUT}/fab/expected_nets.json", "w"), indent=1)
 print("parts", len(PARTS), "pins", len(EXPECT))

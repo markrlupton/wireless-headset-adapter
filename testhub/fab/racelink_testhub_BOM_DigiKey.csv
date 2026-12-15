@@ -1,0 +1,11 @@
+Digi-Key Part Number,Manufacturer,Manufacturer Part Number,Quantity,Customer Reference,Note
+,Samtec,SSW-124-01-G-S,2,A1,Teensy socket strips
+,PJRC,TEENSY41,1,A1,Not a DigiKey/Mouser/Newark line - buy the Teensy 4.1 from PJRC (pjrc.com)
+,Lite-On,LTST-C191KGKT,2,"D1,D3",
+,Samtec,FTSH-105-01-L-DV-K,2,"J1,J2",
+,Sullins Connector Solutions,PRPC008SAAN-RC,1,J3,
+,Sullins Connector Solutions,PRPC004SAAN-RC,2,"J4,J5",
+,Murata Electronics,LQM18DN100M70L,4,"L1,L2,L3,L4",
+3271-MDBT53V-1M-ND,Raytac,MDBT53V-1M,2,"U1,U3",
+,Texas Instruments,LP5907MFX-3.3/NOPB,2,"U2,U4",
+,TXC,9H03200033,2,"Y1,Y2",

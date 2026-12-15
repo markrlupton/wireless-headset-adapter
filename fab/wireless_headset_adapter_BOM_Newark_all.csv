@@ -1,0 +1,49 @@
+Newark Part Number,Manufacturer,Manufacturer Part Number,Quantity,Line Note,Note
+,MPD (Memory Protection Devices),BH-18650-PC,1,BT1,
+,Samsung Electro-Mechanics,CL21A106KAYNNNE,9,"C1,C10,C15,C27,C35,C36,C45,C47,C48",JLC places this in the Basic-only plan
+,YAGEO,CC0603KRX7R9BB104,13,"C2,C7,C8,C9,C12,C14,C16,C28,C43,C44,C46,C49,C50",JLC places this in the Basic-only plan
+,Samsung Electro-Mechanics,CL10A105KB8NNNC,13,"C3,C4,C11,C13,C17,C18,C29,C30,C31,C37,C38,C41,C42",JLC places this in the Basic-only plan
+,Samsung Electro-Mechanics,CL10C101JB8NNNC,4,"C19,C20,C24,C25",JLC places this in the Basic-only plan
+,YAGEO,CC0603JRNPO9BN471,1,C21,
+,Samsung Electro-Mechanics,CL21A475KAQNNNE,3,"C22,C23,C34",JLC places this in the Basic-only plan
+,Samsung Electro-Mechanics,CL21A226MAQNNNE,1,C26,JLC places this in the Basic-only plan
+,Lite-On,LTST-C191KGKT,1,D1,
+,Lite-On,LTST-C191KSKT,1,D2,
+,Lite-On,LTST-C191KRKT,1,D3,JLC places this in the Basic-only plan
+,Nexperia,"PESD5V0S1BB,115",4,"D4,D5,D6,D7",
+,Murata Electronics,BLM18KG601SN1D,3,"FB1,FB2,FB3",
+81R0195,Switchcraft,TRAPC5MX,1,J1,
+,Korean Hroparts Elec,TYPE-C-31-M-12,1,J2,Not stocked here - buy from LCSC C165948
+,JST,S2B-PH-SM4-TB(LF)(SN),1,J3,
+,Samtec,FTSH-105-01-L-DV-K,1,J5,
+,Sullins Connector Solutions,PRPC004SAAN-RC,1,J6,
+,Murata Electronics,LQM18DN100M70L,2,"L1,L2",
+,Murata Electronics,DFE201612P-2R2M=P2,1,L3,
+,YAGEO,RC0603FR-074K7L,2,"R1,R2",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-071ML,2,"R3,R4",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-071KL,5,"R5,R6,R7,R8,R24",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-072K2L,1,R9,JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-07100KL,4,"R10,R34,R38,R40",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-0733RL,6,"R11,R12,R13,R14,R15,R41",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-072R2L,2,"R16,R17",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-0710KL,8,"R18,R19,R22,R23,R26,R27,R30,R31",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-0722KL,2,"R20,R21",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-07249RL,1,R25,
+,YAGEO,RC0603FR-071K8L,1,R28,JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-071K5L,1,R29,JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-075K1L,2,"R32,R33",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-0727KL,2,"R35,R36",JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-07300KL,1,R37,JLC places this in the Basic-only plan
+,YAGEO,RC0603FR-07402KL,1,R39,
+,C&K,PCM12SMTR,1,SW1,
+,E-Switch,TL3342F260QG,5,"SW2,SW3,SW4,SW5,SW6",
+,Raytac,MDBT53V-1M,1,U1,
+,Texas Instruments,TLV320AIC3204IRHBR,1,U2,
+,Texas Instruments,OPA2365AIDR,1,U3,
+,STMicroelectronics,USBLC6-2SC6,1,U4,
+,WCH,CH340C,1,U5,Not stocked here - buy from LCSC C84681
+,Texas Instruments,BQ24072RGTR,1,U6,
+,Texas Instruments,LP5907MFX-3.3/NOPB,2,"U7,U9",
+,Texas Instruments,OPA1622IDRCR,1,U10,
+,Texas Instruments,TPS65135RTER,1,U11,
+,TXC,9H03200033,1,Y1,

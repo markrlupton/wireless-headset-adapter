@@ -18,6 +18,8 @@ Fab outputs: `python3 scripts/fab.py .` writes the JLC upload set to `fab/`: `wi
 
 In the all-parts option, each of the 29 Extended lines adds JLC's setup fee. On 2026-12-13 these had no JLC stock: BT1, D1, D2, J3, SW2–SW6 and U1 (MDBT53V); U5 (CH340C) was unknown. Either source them through JLC's global sourcing, send your own, or tell JLC not to place them and solder them yourself. Both CPLs use KiCad's rotations: in JLC's placement preview check D3 (basic), or every IC, LED, connector and BT1's polarity (all).
 
+Parts order from DigiKey / Mouser / Newark: `fab/wireless_headset_adapter_BOM_<DigiKey|Mouser|Newark>.csv` holds the hand-solder parts for the Basic-only plan; `..._all.csv` holds every fitted part (Basic lines noted), for buying a whole board. Quantity is per board; the upload tools match on manufacturer + MPN. Stock at those distributors wasn't checked; CH340C and the USB-C jack are LCSC-only.
+
 Parts order from LCSC: `gen.py` also writes `fab/wireless_headset_adapter_BOM_LCSC.csv`, every fitted part with an LCSC number (118 parts on 46 lines, one line per LCSC number, quantity per board). Upload it at [lcsc.com/bom](https://www.lcsc.com/bom), map Quantity and LCSC Part Number, and set the Quantity Multiple to the number of boards. Many LCSC passives have a minimum order of 50 or 100, so the cart may show more than the BOM asks for. J1 (TRAPC5MX) isn't sold by LCSC; order it from the DigiKey/Mouser/Newark BOMs. Check stock at order time: on 2026-12-13 U1 (MDBT53V) was out at LCSC.
 
 ## Blocks

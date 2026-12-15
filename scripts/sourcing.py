@@ -68,9 +68,8 @@ LCSC.update({
     "C57950":   ("TI", "TPS65135RTER", "Texas Instruments", "TPS65135RTER"),
     "C79317":   ("Murata", "DFE201612P-2R2M=P2", "Murata Electronics", "DFE201612P-2R2M=P2"),   # 2.2uH 2016
     "C5339083": ("MPD", "BH-18650-PC", "MPD (Memory Protection Devices)", "BH-18650-PC"),   # 18650 holder, THT
-    "C492407":  ("XFCN", "PZ254V-11-08P", "XFCN", "PZ254V-11-08P"),   # 1x8 2.54 mm male header (test hub J3)
-    "C2691448": ("XFCN", "PZ254V-11-04P", "XFCN", "PZ254V-11-04P"),   # 1x4 2.54 mm male header (test hub PDM J4/J5)
-    "C492403":  ("XFCN", "PZ254V-11-04P", "Sullins Connector Solutions", "PRPC004SAAN-RC"),   # 1x4 2.54 mm male header (PDM J6)
+    "C492407":  ("XFCN", "PZ254V-11-08P", "Sullins Connector Solutions", "PRPC008SAAN-RC"),   # 1x8 2.54 mm male header (test hub J3)
+    "C2691448": ("XFCN", "PZ254V-11-04P", "Sullins Connector Solutions", "PRPC004SAAN-RC"),   # 1x4 2.54 mm male header (adapter J6, test hub J4/J5)
 })
 
 # Parts not bought from LCSC (hand-solder), keyed by MPN in gen.py -> (global manufacturer, global MPN)
@@ -89,6 +88,14 @@ DIST = {
 LCSC_ORDER_SUB = {
     "C14663": "C149620",   # 100nF 50V X7R 0603: YAGEO CC -> AC (automotive grade of the same part)
     "C22939": "C112307",   # 2.2R 1% 0603: UNI-ROYAL -> YAGEO RC0603FR-072R2L (the global MPN already used)
+}
+
+# Board lines with no single distributor part: what to buy instead, as (manufacturer, MPN, qty per line, note).
+KITS = {
+    "PJRC Teensy 4.1 + 2x Samtec SSW-124-01-G-S (1x24 socket)": [
+        ("Samtec", "SSW-124-01-G-S", 2, "Teensy socket strips"),
+        ("PJRC", "TEENSY41", 1, "Not a DigiKey/Mouser/Newark line - buy the Teensy 4.1 from PJRC (pjrc.com)"),
+    ],
 }
 
 # Not stocked by DigiKey / Mouser / Newark: buy these few from LCSC even for a western order.
@@ -117,7 +124,42 @@ JLC = {
     "C22967": ("Basic", 543223), "C23024": ("Basic", 52032), "C23048": ("Extended", 74),
     "C2876559": ("Extended", 2726), "C57950": ("Extended", 6383), "C79317": ("Extended", 5726),
     "C5339083": ("Extended", 0),
-    "C492407": ("Extended", 275250),   # LCSC stock 2026-12-14 (test hub J3)
-    "C2691448": ("Extended", 839880),  # LCSC stock 2026-12-14 (test hub J4/J5)
-    "C492403": ("Extended", None),     # LCSC showed ~26k stock 2026-12-14; JLC stock not checked (PDM J6)
+    "C492407": ("Extended", 278710),   # JLC stock 2026-12-15 (test hub J3)
+    "C2691448": ("Extended", 853536),  # JLC stock 2026-12-15 (adapter J6, test hub J4/J5)
 }
+
+
+# ---------------------------------------------------------------- distributor BOMs (shared by both boards)
+DIST_FMT = {
+    "DigiKey": ("digikey", ["Digi-Key Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Customer Reference", "Note"]),
+    "Mouser":  ("mouser",  ["Mouser Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Customer Part Number", "Note"]),
+    "Newark":  ("newark",  ["Newark Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Line Note", "Note"]),
+}
+
+
+def write_dist_boms(path_prefix, lines, refkey):
+    """Write <prefix>_BOM_<Dist>.csv (hand-solder parts only: JLC places the Basic ones) and <prefix>_BOM_<Dist>_all.csv
+    (every fitted part, for buying a whole board) for DigiKey, Mouser and Newark. Quantity is per board.
+    lines: (refs, mpn, lcsc, jlc_places) per fitted BOM line. Lines with the same global MPN are merged.
+    Distributor stock is not checked here; the upload tools match on manufacturer + MPN."""
+    import csv
+    for suffix, keep in (("", lambda jlc: not jlc), ("_all", lambda jlc: True)):
+        merged = {}
+        for refs, mpn, lcsc, jlc in lines:
+            if not keep(jlc): continue
+            if lcsc: buys = [(*LCSC[lcsc][2:], 1, "")]
+            elif mpn in NO_LCSC: buys = [(*NO_LCSC[mpn], 1, "")]
+            elif mpn in KITS: buys = KITS[mpn]
+            else: raise SystemExit(f"no distributor MPN for {refs} ({mpn})")
+            for mfr, gm, per, note in buys:
+                m = merged.setdefault(gm, dict(mfr=mfr, refs=[], qty=0, notes=set(), lcsc=lcsc))
+                m["refs"] += refs; m["qty"] += per * len(refs)
+                if note: m["notes"].add(note)
+                if gm in LCSC_ONLY: m["notes"].add(f"Not stocked here - buy from LCSC {lcsc}")
+                if jlc and suffix: m["notes"].add("JLC places this in the Basic-only plan")
+        for dist, (key, hdr) in DIST_FMT.items():
+            with open(f"{path_prefix}_BOM_{dist}{suffix}.csv", "w", newline="") as f:
+                w = csv.writer(f); w.writerow(hdr)
+                for gm, m in sorted(merged.items(), key=lambda kv: refkey(min(kv[1]["refs"], key=refkey))):
+                    w.writerow([DIST.get(gm, {}).get(key, ""), m["mfr"], gm, m["qty"],
+                                ",".join(sorted(set(m["refs"]), key=refkey)), "; ".join(sorted(m["notes"]))])

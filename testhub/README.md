@@ -88,3 +88,6 @@ It's for a later codec or INA226 add-on.
   MDBT53V (C6300378) and the green LED (C72043) show 0 JLC stock, so on the "all" BOM they need global sourcing or
   hand-soldering, as on the adapter.
 - The Teensy itself and its two 1x24 sockets aren't on any JLC BOM: buy them from PJRC/DigiKey and hand-solder the sockets.
+- DigiKey / Mouser / Newark BOMs: `fab/racelink_testhub_BOM_<DigiKey|Mouser|Newark>.csv` (hand-solder parts, including the two
+  Samtec SSW-124-01-G-S sockets and a Teensy 4.1 line to buy from PJRC) and `..._all.csv` (every fitted part). Quantity per
+  board; distributor stock not checked.

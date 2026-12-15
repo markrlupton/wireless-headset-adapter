@@ -18,7 +18,8 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
 - After regenerating, export the netlist and check that every pin matches `fab/expected_nets.json`, then run ERC.
 - Assembly split (Rev 0.1 prototype): JLC places **Basic** library parts only; the owner hand-solders every Extended
   part plus J1 (status in `scripts/sourcing.py` JLC dict). `*_BOM_JLC_basic.csv` holds the Basic lines; the DigiKey/Mouser/Newark
-  BOMs hold the hand-solder lines. U1 comes from Amazon/DigiKey.
+  BOMs hold the hand-solder lines, and `*_BOM_{DigiKey,Mouser,Newark}_all.csv` every fitted part (both written by
+  `sourcing.write_dist_boms`, which the test hub uses too; distributor stock is not checked, added 2026-12-15). U1 comes from Amazon/DigiKey.
 - Parts: 0805/0603 preferred (0402 only if needed), every part on the JLC BOM (the owner marks hand-solder parts DNP),
   parts with easy alternates, no THAT Corp parts.
 

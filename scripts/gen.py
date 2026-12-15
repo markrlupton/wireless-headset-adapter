@@ -315,7 +315,7 @@ add("J5", "Cortex_SWD_10", "SWD 10-pin 1.27mm", FP["SWD10"], 198.12, 236.22, {
 def_ic("PDM_Mic_Header", width=12.7, refp="J", left=[("1", "3V3", pa), ("2", "GND", pa), ("3", "CLK", pa), ("4", "DATA", pa)], right=[])
 add("J6", "PDM_Mic_Header", "PDM MIC", FP["HDR4"], 198.12, 274.32, {
     "1": "+3V3D", "2": "GND", "3": "PDM_CLK", "4": "PDM_DATA"},
-    mpn="XFCN PZ254V-11-04P", lcsc="C492403",
+    mpn="XFCN PZ254V-11-04P", lcsc="C2691448",
     note="nRF5340 PDM: CLK = P0.05 (via R41), DATA = P0.02 (NFC pin: set UICR NFCPINS to GPIO). One mic: tie its L/R select to GND or 3V3; two mics share CLK and DATA, one select to each")
 
 R0603 = "0603 1% thick film"
@@ -634,26 +634,9 @@ with open(f"{OUT}/fab/{PROJ}_BOM_full.csv", "w", newline="") as f:
         w.writerow([len(refs), ",".join(sorted(refs, key=refkey)), val, mpn, fp.split(":")[1], lc,
                     sourcing.LCSC[lcsc][1] if lcsc else "", mfr, gm, *jlc(lcsc), "" if no_part(refs) or dnp else ("JLC" if by_jlc(lcsc) else "hand"),
                     "DNP" if dnp else "fit", "; ".join(notes)])
-# Distributor upload BOMs: the hand-solder parts only (JLC supplies the Basic ones); quantity is per board.
-DIST_FMT = {
-    "DigiKey": ("digikey", ["Digi-Key Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Customer Reference", "Note"]),
-    "Mouser":  ("mouser",  ["Mouser Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Customer Part Number", "Note"]),
-    "Newark":  ("newark",  ["Newark Part Number", "Manufacturer", "Manufacturer Part Number", "Quantity", "Line Note", "Note"]),
-}
-for dist, (key, hdr) in DIST_FMT.items():
-    with open(f"{OUT}/fab/{PROJ}_BOM_{dist}.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(hdr)
-        merged = {}
-        for (val, fp, mpn, lcsc, dnp), refs in rows:
-            if dnp or no_part(refs) or by_jlc(lcsc): continue
-            mfr, gm = global_mpn(mpn, lcsc)
-            assert gm, f"no MPN for {refs}"
-            m = merged.setdefault(gm, dict(mfr=mfr, refs=[], lcsc=lcsc))
-            m["refs"] += refs
-        for gm, m in merged.items():
-            note = "Not stocked here - buy from LCSC " + m["lcsc"] if gm in sourcing.LCSC_ONLY else ""
-            w.writerow([sourcing.DIST.get(gm, {}).get(key, ""), m["mfr"], gm, len(m["refs"]),
-                        ",".join(sorted(m["refs"], key=refkey)), note])
+# Distributor upload BOMs (DigiKey / Mouser / Newark): hand-solder parts, and every fitted part (_all).
+sourcing.write_dist_boms(f"{OUT}/fab/{PROJ}", [(refs, mpn, lcsc, by_jlc(lcsc)) for (val, fp, mpn, lcsc, dnp), refs in rows
+                                              if not dnp and not no_part(refs)], refkey)
 # LCSC order BOM: every fitted part that has an LCSC number, one line per LCSC number, quantity per board. LCSC's BOM
 # tool (lcsc.com/bom) needs Quantity plus one of LCSC Part Number / Mfr.# / Description; its "Quantity Multiple"
 # box scales it to N boards. J1 (TRAPC5MX) isn't sold by LCSC: it is on the DigiKey/Mouser/Newark BOMs.
