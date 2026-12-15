@@ -27012,7 +27012,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R31"
-			(at 2.525 -0.125 0)
+			(at 2.525 0.075 0)
 			(layer "F.SilkS")
 			(uuid "26a4d004-8e45-46e4-950a-df9a43821ca4")
 			(effects
@@ -28405,8 +28405,8 @@
 		(layer "Edge.Cuts")
 		(uuid "e7ca9d1f-26e8-46d3-aec3-90875e1eec15")
 	)
-	(gr_text "RaceLink headset adapter  Rev 0.1"
-		(at 127.15 168.35 0)
+	(gr_text "Wireless headset adapter  Rev 0.1"
+		(at 127 168.4 0)
 		(layer "F.SilkS")
 		(uuid "d174d48a-957b-4150-96f5-d200349f84bc")
 		(effects

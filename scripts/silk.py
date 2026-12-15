@@ -41,7 +41,7 @@ LINE_EDGE_CLR = 0.35
 SILK_GAP = 0.2      # text to outlines
 LABEL_GAP = (0.7, 0.4)  # text to other text, side by side / stacked: any closer and neighbours read as one phrase
 STEP = 0.2          # candidate grid
-TITLE = "RaceLink headset adapter  Rev 0.1"
+TITLE = "Wireless headset adapter  Rev 0.1"
 
 # Identical parts where the function is what matters: the label replaces the reference on the silk.
 def func_text(ref, value):
@@ -146,7 +146,7 @@ for ref, f in fps.items():
 # Reused rather than re-made, so a re-run leaves the file alone; any not wanted this time is removed at the end.
 OLD = {(f.GetReference(), fl.GetName()): fl for f in fps.values() for fl in f.GetFields()
        if fl.GetName().startswith("Silk ")}
-OLD_TITLE = [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText().startswith("RaceLink ")
+OLD_TITLE = [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and (d.GetText().startswith("RaceLink ") or d.GetText() == TITLE)
              and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)]
 
 
