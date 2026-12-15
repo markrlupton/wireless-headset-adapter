@@ -55,6 +55,8 @@ EXTRA = {
     "J1": [("Silk label", "HEADSET", None)],
     "J3": [("Silk label", "BATT", None), ("Silk +", "+", "1"), ("Silk -", "-", "2")],
     "J5": [("Silk label", "SWD", None)],
+    "J6": [("Silk label", "PDM MIC", None), ("Silk 1", "3V3", "1"), ("Silk 2", "GND", "2"), ("Silk 3", "CLK", "3"),
+           ("Silk 4", "DAT", "4")],
     "SW1": [("Silk label", "POWER", None)],
     "D1": [("Silk label", "STAT", None)],
     "D2": [("Silk label", "LINK", None)],

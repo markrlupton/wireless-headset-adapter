@@ -47,7 +47,8 @@ Parts order from LCSC: `gen.py` also writes `fab/wireless_headset_adapter_BOM_LC
 | P0.12 | I2S MCK → MCLK | P1.12 | Charger ~CHG (open drain, use pull-up) |
 | P0.13 | Codec ~RESET (100k pull-down) | P1.13 | Charger ~PGOOD (open drain, use pull-up) |
 | P1.02 / P1.03 | I2C SDA / SCL (codec 0x18, 4.7k pull-ups) | P0.18 | Headphone amp enable (high = on, 100k pull-down) |
-| | | P0.02, P0.03, P0.05 | Spares on test pads (P0.02/03 are NFC pins: set UICR to use as GPIO) |
+| P0.05 | PDM CLK → R41 33 Ω → J6 pin 3 | P0.02 | PDM DATA ← J6 pin 4 (NFC pin: set UICR NFCPINS to GPIO) |
+| | | P0.03 | Spare on TP8 (NFC pin: set UICR to use as GPIO) |
 
 Buttons all switch to GND, so enable the internal pull-ups. The nRF5340's audio PLL gives exact 12.288 MHz MCK for 48 kHz / 16 kHz.
 
@@ -55,6 +56,8 @@ Buttons all switch to GND, so enable the internal pull-ups. The nRF5340's audio 
 1. **First flash** over SWD: J5 (10-pin 1.27 mm) takes the nRF5340 DK "Debug out" cable or a J-Link directly. J4 is a Tag-Connect TC2030-NL footprint (no part on the board).
 2. Flash **MCUboot with serial recovery** enabled.
 3. After that: USB-C → CH340C serial. Hold **BOOT**, tap **RESET**, then load images with `mcumgr` over serial. No probe needed. The same port is the console.
+
+**PDM mic breakout (J6):** a 1x4 2.54 mm header on the left edge, below the SWD header: 1 3V3, 2 GND, 3 CLK, 4 DATA, for testing digital MEMS mics on the nRF5340's PDM block. For one mic, tie its L/R select pin to GND or 3V3. For two mics, wire both to CLK and DATA, with one select pin to GND and the other to 3V3. The codec path is unchanged; J6 can stay unfitted.
 
 ## Open items before layout
 - [x] **MDBT53V footprint** (`lib/adapter.pretty/Raytac_MDBT53V.kicad_mod`), drawn from Raytac spec Ver.D sec. 2.2: 39 pads (0.55 × 0.4 mm; bottom row rotated), outline 7.8 × 12.4 mm. It includes a copper keep-out rule area over the 3.8 mm antenna end on **all layers**, extended 2 mm past each side (widen it on the board as far as you can), and the 1.5 × 1.15 mm top-layer no-ground area. Generator: `scripts/fp_mdbt53v.py`. **Check it against Raytac's own footprint package before ordering.**

@@ -35,6 +35,8 @@ intercom (2 typical), 100 m range. 20-30 ms link latency is OK. **Sidetone must 
   working. Battery: one protected button-top 18650, 65-68 mm long, in BT1 (MPD BH-18650-PC holder on the back; pcb.py drills its pins 2.0 mm), or JST-PH J3 / THT pads (BAT+, BAT-, NTC).
 - Programming: 10-pin 1.27 mm Cortex SWD (nRF5340 DK debug-out) + Tag-Connect TC2030-NL, then MCUboot serial recovery over
   the CH340C.
+- PDM mic breakout J6 (added 2026-12-14): 1x4 2.54 mm header, 3V3/GND/CLK/DATA. CLK = P0.05 via R41 33R, DATA = P0.02
+  (NFC pin, UICR). TP7/TP9 removed; P0.03 stays spare on TP8.
 - README.md has the pin map and open items.
 
 ## Next steps

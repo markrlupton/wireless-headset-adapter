@@ -53,6 +53,7 @@ FP = {
     "BH18650": "Battery:BatteryHolder_MPD_BH-18650-PC",
     "TC2030": "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical",
     "SWD10": "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD",
+    "HDR4": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
 }
 
 # ---------------------------------------------------------------- s-expr helpers
@@ -223,7 +224,7 @@ def add(ref, sym, value, fp, x, y, nets, mpn="", lcsc="", note="", dnp=False):
 add("U1", "MDBT53V-1M", "MDBT53V-1M", FP["MDBT53V"], 76.2, 116.84, {
     "26": "+3V3D", "29": "+3V3D", "35": "DCC", "31": "DCCD", "25": None, "33": "DECD", "37": "DECR",
     "2": "SWDIO", "3": "SWCLK", "4": "nRESET", "1": "GND", "18": "GND", "27": "GND", "39": "GND",
-    "23": "XL1", "24": "XL2", "22": "TP_NFC1", "21": "TP_NFC2", "30": "VBAT_SENSE", "28": "TP_AIN1",
+    "23": "XL1", "24": "XL2", "22": "PDM_DATA", "21": "TP_NFC2", "30": "VBAT_SENSE", "28": "PDM_CLK_MCU",
     "17": "MCU_SDIN", "15": "MCU_SDOUT", "13": "MCU_LRCK", "11": "MCU_SCK", "9": "MCU_MCK", "16": "CODEC_nRST",
     "14": "BTN_PTT", "12": "BTN_BOOT", "10": "BTN_VOLUP", "8": "BTN_VOLDN", "6": "AMP_EN",
     "7": "UART_TX", "5": "UART_RX", "38": "LED_STAT", "20": "I2C_SDA", "19": "I2C_SCL",
@@ -309,6 +310,14 @@ add("J5", "Cortex_SWD_10", "SWD 10-pin 1.27mm", FP["SWD10"], 198.12, 236.22, {
     "9": "GND", "10": "nRESET"},
     mpn="Samtec FTSH-105-01-L-DV-K", lcsc="C5155080", note="Plugs straight into nRF5340 DK 'Debug out' / J-Link 10-pin cable")
 
+# --- PDM digital-mic breakout (nRF5340 PDM on the spare P0.05 / P0.02), for testing digital MEMS mics.
+# Defined here, after the design-data split, so the test hub (which execs the code above it) is unaffected.
+def_ic("PDM_Mic_Header", width=12.7, refp="J", left=[("1", "3V3", pa), ("2", "GND", pa), ("3", "CLK", pa), ("4", "DATA", pa)], right=[])
+add("J6", "PDM_Mic_Header", "PDM MIC", FP["HDR4"], 198.12, 274.32, {
+    "1": "+3V3D", "2": "GND", "3": "PDM_CLK", "4": "PDM_DATA"},
+    mpn="XFCN PZ254V-11-04P", lcsc="C492403",
+    note="nRF5340 PDM: CLK = P0.05 (via R41), DATA = P0.02 (NFC pin: set UICR NFCPINS to GPIO). One mic: tie its L/R select to GND or 3V3; two mics share CLK and DATA, one select to each")
+
 R0603 = "0603 1% thick film"
 groups = [
   ("MCU SUPPORT  (decoupling, 32k xtal, I2C pull-ups, VBAT sense, UART)", 132.08, 38.1, 8, [
@@ -326,6 +335,7 @@ groups = [
     ("C7", "C", "100nF", "C0603", "VBAT_SENSE", "GND", "0603 X7R", "C14663", "SAADC charge reservoir"),
     ("R5", "R", "1k", "R0603", "UART_TX", "CH_RXD", R0603, "C21190", "Limits back-power when USB unplugged"),
     ("R6", "R", "1k", "R0603", "CH_TXD", "UART_RX", R0603, "C21190", "Limits back-power when USB unplugged"),
+    ("R41", "R", "33", "R0603", "PDM_CLK_MCU", "PDM_CLK", R0603, "C23140", "PDM clock series R, near U1 (goes off-board on J6)"),
   ]),
   ("USER I/O  (buttons to GND, internal pull-ups; LEDs)", 15.24, 200.66, 7, [
     ("SW2", "Button", "PTT", "BTN", "BTN_PTT", "GND", "E-Switch TL3342F160QG/TR", "C2918453", "Push-to-talk"),
@@ -347,9 +357,7 @@ groups = [
     ("TP4", "TestPoint", "BAT+", "TPTH", "VBAT", None, "", "", "Battery + wire pad"),
     ("TP5", "TestPoint", "BAT-", "TPTH", "GND", None, "", "", "Battery - wire pad"),
     ("TP14", "TestPoint", "NTC", "TPTH", "TS", None, "", "", "Pack thermistor (cut JP2)"),
-    ("TP7", "TestPoint", "P0.02", "TP", "TP_NFC1", None, "", "", "Spare (NFC pins: set UICR to use as GPIO)"),
     ("TP8", "TestPoint", "P0.03", "TP", "TP_NFC2", None, "", "", "Spare (NFC pins: set UICR to use as GPIO)"),
-    ("TP9", "TestPoint", "P0.05", "TP", "TP_AIN1", None, "", "", "Spare analog"),
     ("TP10", "TestPoint", "PTT_EXT", "TP", "BTN_PTT", None, "", "", "External PTT switch to GND"),
     ("TP11", "TestPoint", "TX", "TP", "UART_TX", None, "", "", "Console TX (nRF out)"),
     ("TP12", "TestPoint", "RX", "TP", "UART_RX", None, "", "", "Console RX (nRF in)"),

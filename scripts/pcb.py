@@ -98,6 +98,7 @@ FIXED = {
     "U1": (25.0, 6.7, 0),           # module: antenna end at the top edge, 0.5 mm in
     "J5": (12.0, 9.0, 0),            # 10-pin SWD, left of the module
     "J4": (41.5, 9.0, 0),           # Tag-Connect footprint, right of the module
+    "J6": (3.0, 17.5, 0),           # PDM mic header, left edge under the SWD header, clear of BT1 on the back
     # nRF DC/DC parts in a column right at the module's DCC/DECR/DCCD/DECD pins
     "C3": (31.6, 6.6, 0), "L1": (31.6, 8.4, 0), "L2": (31.6, 10.1, 0), "C4": (31.6, 11.8, 0),
     "C2": (31.6, 13.5, 0), "C1": (34.6, 12.6, 90),
@@ -176,7 +177,7 @@ def _refs(spec):
     return out
 # Explicit homes for decoupling / power-only parts (from the schematic notes); the rest follow their nets.
 HINT = {r: blk for blk, spec in {
-    "MCU":   "C1-C7 L1-L2 Y1 R1-R4 R11-R14 D1-D2",
+    "MCU":   "C1-C7 L1-L2 Y1 R1-R4 R11-R14 R41 D1-D2",
     "CODEC": "C8-C16 C30-C33 R10 R15",
     "AMP":   "C17-C18 R16-R19 R35-R40 L3 C45-C50",
     "PRE":   "FB1-FB2 D4-D7 C19-C29 R20-R27 JP1",
@@ -268,6 +269,7 @@ ANCHORS = [
     ("C34", "U6", ["13"]), ("C36", "U6", ["2", "3"]), ("C35", "U6", ["10", "11"]), ("R28", "U6", ["16"]), ("R29", "U6", ["12"]),
     ("C37", "U7", ["1"]), ("C38", "U7", ["5"]), ("C41", "U9", ["1"]), ("C42", "U9", ["5"]),
     ("C43", "U5", ["16"]), ("C44", "U5", ["4"]),
+    ("R41", "U1", ["28"]),   # PDM clock series R at P0.05
 ]
 def anchor(ref, ic, pins, reach=10.0, step=0.25):
     f = FP[ref]
